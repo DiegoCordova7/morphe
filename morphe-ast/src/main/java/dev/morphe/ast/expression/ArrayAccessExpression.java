@@ -20,8 +20,19 @@ import dev.morphe.ast.visitor.IExpressionVisitor;
  */
 public final class ArrayAccessExpression implements IExpression {
 
+  /**
+   * The source range corresponding to this array access expression in the source code.
+   */
   private final SourceRange range;
+
+  /**
+   * The expression evaluating to the array being accessed.
+   */
   private final IExpression array;
+
+  /**
+   * The expression evaluating to the index used to access the array element.
+   */
   private final IExpression index;
 
   /**

@@ -35,8 +35,19 @@ import java.util.Objects;
  */
 public final class ArrayPattern implements IPattern {
 
+  /**
+   * The source range corresponding to this array pattern in the source code.
+   */
   private final SourceRange range;
+
+  /**
+   * The immutable list of element patterns matching the components of the array.
+   */
   private final List<IPattern> elements;
+
+  /**
+   * The optional rest pattern matching any remaining elements of the array.
+   */
   private final IPattern rest;
 
   /**

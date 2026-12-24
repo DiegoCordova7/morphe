@@ -1,21 +1,7 @@
-/*
- * Copyright 2026 DiegoCordova
- *
- * Licensed under the Apache License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
- *
- *     https://www.apache.org/licenses/LICENSE-2.0
- *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
- * limitations under the License.
- */
 package dev.morphe.bytecode.program;
 
 import dev.morphe.bytecode.exception.argument.InvalidArgumentException;
+import dev.morphe.bytecode.exception.argument.InvalidIndexException;
 import dev.morphe.bytecode.exception.argument.NullArgumentException;
 
 import java.util.List;
@@ -51,9 +37,24 @@ import java.util.Objects;
  */
 public final class AttemptRegion {
 
+  /**
+   * The first instruction position protected by this region.
+   */
   private final int start;
+
+  /**
+   * The instruction position marking the end of the protected region.
+   */
   private final int end;
+
+  /**
+   * The instruction position at which fallback execution begins.
+   */
   private final int fallback;
+
+  /**
+   * The immutable list of error handlers associated with this region.
+   */
   private final List<ErrorHandler> handlers;
 
   /**
@@ -63,11 +64,10 @@ public final class AttemptRegion {
    * @param end the instruction position marking the end of the protected region
    * @param fallback the instruction position at which fallback execution begins
    * @param handlers the error handlers associated with this region
-   *
    * @throws InvalidArgumentException if {@code start}, {@code end}, or
-   * {@code fallback} is negative, or if {@code end} is less than {@code start}
+   *         {@code fallback} is negative, or if {@code end} is less than {@code start}
    * @throws NullArgumentException if {@code handlers} is {@code null} or
-   * contains a {@code null} element
+   *         contains a {@code null} element
    */
   public AttemptRegion(int start, int end, int fallback, List<ErrorHandler> handlers) {
     if (start < 0) throw new InvalidArgumentException("start", "start position must be non-negative");
@@ -131,11 +131,10 @@ public final class AttemptRegion {
    *
    * @param index the handler index
    * @return the error handler at the given index
-   *
-   * @throws InvalidArgumentException if the index is outside the handler list
+   * @throws InvalidIndexException if the index is outside the handler list
    */
   public ErrorHandler handlerAt(int index) {
-    if (index < 0 || index >= handlers.size()) throw new InvalidArgumentException("index", "handler index out of bounds: " + index);
+    if (index < 0 || index >= handlers.size()) throw new InvalidIndexException("handler list", index, handlers.size());
     return handlers.get(index);
   }
 
@@ -148,7 +147,7 @@ public final class AttemptRegion {
    *
    * @param instructionPointer the instruction position to test
    * @return {@code true} if the instruction position is within this region;
-   * {@code false} otherwise
+   *         {@code false} otherwise
    */
   public boolean contains(int instructionPointer) {
     return instructionPointer >= start && instructionPointer < end;
@@ -164,7 +163,7 @@ public final class AttemptRegion {
    *
    * @param object the object to compare with this region
    * @return {@code true} if the objects represent the same attempt region;
-   * {@code false} otherwise
+   *         {@code false} otherwise
    */
   @Override
   public boolean equals(Object object) {
@@ -187,7 +186,7 @@ public final class AttemptRegion {
    * Returns a string representation of this attempt region.
    *
    * @return a string containing the region's start, end, fallback,
-   * and error handlers
+   *         and error handlers
    */
   @Override
   public String toString() {

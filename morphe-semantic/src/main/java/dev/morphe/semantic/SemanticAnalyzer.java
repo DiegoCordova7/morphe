@@ -27,10 +27,44 @@ import dev.morphe.semantic.visitors.context.SemanticContext;
 public final class SemanticAnalyzer
     implements IASTVisitor<ExpressionResult, StatementResult, SemanticContext, SemanticContext, SemanticContext> {
 
+  /** The visitor responsible for analyzing pattern nodes. */
   private final SemanticPatternVisitor patternVisitor = new SemanticPatternVisitor();
+
+  /** The visitor responsible for analyzing expression nodes. */
   private final SemanticExpressionVisitor expressionVisitor = new SemanticExpressionVisitor();
+
+  /** The visitor responsible for analyzing statement nodes. */
   private final SemanticStatementVisitor statementVisitor = new SemanticStatementVisitor(expressionVisitor);
+
+  /** The visitor responsible for analyzing declaration nodes. */
   private final SemanticDeclarationVisitor declarationVisitor = new SemanticDeclarationVisitor(statementVisitor);
+
+  /**
+   * Returns the expression visitor used by this analyzer.
+   *
+   * @return the semantic expression visitor
+   */
+  public SemanticExpressionVisitor expressionVisitor() {
+    return expressionVisitor;
+  }
+
+  /**
+   * Returns the statement visitor used by this analyzer.
+   *
+   * @return the semantic statement visitor
+   */
+  public SemanticStatementVisitor statementVisitor() {
+    return statementVisitor;
+  }
+
+  /**
+   * Returns the pattern visitor used by this analyzer.
+   *
+   * @return the semantic pattern visitor
+   */
+  public SemanticPatternVisitor patternVisitor() {
+    return patternVisitor;
+  }
 
   /**
    * Delegates function declaration analysis to the declaration visitor.
@@ -45,6 +79,13 @@ public final class SemanticAnalyzer
    */
   @Override
   public Void visit(CompositeDeclaration declaration, SemanticContext context) {
+    return declarationVisitor.visit(declaration, context);
+  }
+
+  /**
+   * Delegates trait declaration analysis to the declaration visitor.
+   */
+  public Void visit(TraitDeclaration declaration, SemanticContext context) {
     return declarationVisitor.visit(declaration, context);
   }
 
@@ -320,15 +361,11 @@ public final class SemanticAnalyzer
     return statementVisitor.visit(statement, context);
   }
 
-  public SemanticExpressionVisitor expressionVisitor() {
-    return expressionVisitor;
-  }
-
-  public SemanticStatementVisitor statementVisitor() {
-    return statementVisitor;
-  }
-
-  public SemanticPatternVisitor patternVisitor() {
-    return patternVisitor;
+  /**
+   * Performs semantic analysis of a destructuring statement.
+   */
+  @Override
+  public StatementResult visit(DestructuringStatement statement, SemanticContext context) {
+    return statementVisitor.visit(statement, context);
   }
 }

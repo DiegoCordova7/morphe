@@ -20,12 +20,16 @@ import java.util.function.Function;
  * <p>Supported declarations currently include:</p>
  *
  * <ul>
- *   <li>{@code func} declarations, parsed by {@link FunctionParser}</li>
+ *   <li>{@code function} declarations, parsed by {@link FunctionParser}</li>
  *   <li>{@code type} declarations, parsed by {@link CompositeParser}</li>
+ *   <li>{@code trait} declarations, parsed by {@link TraitParser}</li>
  * </ul>
  */
 public final class DeclarationParser extends AbstractParser {
 
+  /**
+   * Mapping of token kinds to their respective parsing functions.
+   */
   private final Map<ITokenKind, Function<TokenCursor, IDeclarationParser>> parsers;
 
   /**
@@ -37,7 +41,8 @@ public final class DeclarationParser extends AbstractParser {
     super(cursor);
     this.parsers = Map.of(
         KeywordTokenKind.FUNC, FunctionParser::new,
-        KeywordTokenKind.TYPE, CompositeParser::new
+        KeywordTokenKind.TYPE, CompositeParser::new,
+        KeywordTokenKind.TRAIT, TraitParser::new
     );
   }
 

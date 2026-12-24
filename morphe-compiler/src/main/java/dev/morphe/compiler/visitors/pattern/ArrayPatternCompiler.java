@@ -14,8 +14,19 @@ import dev.morphe.compiler.context.CompilerFunctionContext;
 import dev.morphe.compiler.context.CompilerPatternContext;
 import dev.morphe.compiler.visitors.CompilerPatternVisitor;
 
+/**
+ * Compiles array pattern matching constructs into bytecode instructions,
+ * validating array lengths and matching individual elements recursively.
+ */
 public final class ArrayPatternCompiler {
 
+  /**
+   * Compiles the specified array pattern against the subject within the given pattern context.
+   *
+   * @param pattern the array pattern to compile
+   * @param context the compiler pattern context managing control flow and slots
+   * @return {@code null} upon successful compilation
+   */
   public Void compile(ArrayPattern pattern, CompilerPatternContext context) {
     BytecodeBuilder builder = context.function().compiler().builder();
     CompilerFunctionContext function = context.function();
@@ -39,8 +50,9 @@ public final class ArrayPatternCompiler {
       builder.emit(StackOpCode.PUSH, indexConstant);
       builder.emit(ArrayOpCode.ARRAY_GET);
       builder.emit(ScopeOpCode.STORE, elementSlot);
-      CompilerPatternContext elementContext =
-          new CompilerPatternContext(function, elementSlot, elementMatched, context.failed());
+      CompilerPatternContext elementContext = new CompilerPatternContext(
+          function, elementSlot, elementMatched, context.failed()
+      );
       element.accept(visitor, elementContext);
       builder.mark(elementMatched);
     }

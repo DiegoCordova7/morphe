@@ -28,15 +28,23 @@ public final class CallStack {
    * Represents an immutable snapshot of an individual call frame.
    *
    * <p>
-   * The original frame instance is preserved together with its captured
-   * state. This allows a rollback to restore the exact frame instances
-   * that existed when the snapshot was created.
+   *  The original frame instance is preserved together with its captured
+   *  state. This allows a rollback to restore the exact frame instances
+   *  that existed when the snapshot was created.
    * </p>
    *
    * @param frame the original call frame
    * @param state the captured state of the call frame
    */
   public record FrameSnapshot(CallFrame frame, CallFrame.Snapshot state) {
+
+    /**
+     * Creates a new frame snapshot instance, validating that neither the frame nor its state is null.
+     *
+     * @param frame the original call frame
+     * @param state the captured state of the call frame
+     * @throws NullArgumentException if {@code frame} or {@code state} is {@code null}
+     */
     public FrameSnapshot {
       if (frame == null) throw new NullArgumentException("frame");
       if (state == null) throw new NullArgumentException("state");
@@ -47,20 +55,29 @@ public final class CallStack {
    * Represents an immutable snapshot of the call stack state.
    *
    * <p>
-   * The snapshot stores the original active call frames in top-to-bottom
-   * order together with their individual states.
+   *  The snapshot stores the original active call frames in top-to-bottom
+   *  order together with their individual states.
    * </p>
    *
    * @param frames the snapshots of the active call frames
    */
   public record Snapshot(List<FrameSnapshot> frames) {
 
+    /**
+     * Creates a new call stack snapshot instance, validating and copying the list of frames.
+     *
+     * @param frames the snapshots of the active call frames
+     * @throws NullArgumentException if {@code frames} is {@code null}
+     */
     public Snapshot {
       if (frames == null) throw new NullArgumentException("frames");
       frames = List.copyOf(frames);
     }
   }
 
+  /**
+   * Underlying double-ended queue holding the active call frames.
+   */
   private final Deque<CallFrame> frames = new ArrayDeque<>();
 
   /**

@@ -1,18 +1,3 @@
-/*
- * Copyright 2026 DiegoCordova
- *
- * Licensed under the Apache License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
- *
- *     https://www.apache.org/licenses/LICENSE-2.0
- *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
- * limitations under the License.
- */
 package dev.morphe.bytecode.type;
 
 import dev.morphe.bytecode.exception.argument.NullArgumentException;
@@ -30,7 +15,14 @@ import java.util.List;
  */
 public final class FunctionBytecodeType implements IBytecodeType {
 
+  /**
+   * The list of parameter types accepted by the function.
+   */
   private final List<IBytecodeType> parameterTypes;
+
+  /**
+   * The declared return type of the function.
+   */
   private final IBytecodeType returnType;
 
   /**
@@ -38,9 +30,8 @@ public final class FunctionBytecodeType implements IBytecodeType {
    *
    * @param parameterTypes the declared parameter types
    * @param returnType the declared return type
-   *
    * @throws NullArgumentException if {@code parameterTypes},
-   * {@code returnType}, or any parameter type is {@code null}
+   *         {@code returnType}, or any parameter type is {@code null}
    */
   public FunctionBytecodeType(List<IBytecodeType> parameterTypes, IBytecodeType returnType) {
     if (parameterTypes == null) throw new NullArgumentException("parameterTypes");

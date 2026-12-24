@@ -12,11 +12,23 @@ import dev.morphe.bytecode.instructions.opcodes.StackOpCode;
 import dev.morphe.bytecode.constants.IConstant;
 import dev.morphe.compiler.constant.CompilerConstantResolver;
 import dev.morphe.compiler.context.CompilerPatternContext;
+import dev.morphe.compiler.exception.pattern.UnsupportedRangeBoundaryException;
 import dev.morphe.semantic.symbol.Symbol;
 
-public final class RangePatternCompiler implements IPatternCompiler<RangePattern> {
+/**
+ * Compiles range matching patterns into bytecode instructions,
+ * evaluating lower and upper boundaries against subject values,
+ * and managing conditional range checks and branching.
+ */
+public final class RangePatternCompiler {
 
-  @Override
+  /**
+   * Compiles the specified range pattern within the given pattern compilation context.
+   *
+   * @param pattern the range pattern to compile
+   * @param context the pattern compilation context
+   * @return {@code null} upon successful compilation
+   */
   public Void compile(RangePattern pattern, CompilerPatternContext context) {
     BytecodeBuilder builder = context.function().compiler().builder();
     builder.emit(ScopeOpCode.LOAD, context.subjectSlot());
@@ -31,6 +43,13 @@ public final class RangePatternCompiler implements IPatternCompiler<RangePattern
     return null;
   }
 
+  /**
+   * Compiles a range boundary pattern (either literal or variable) by pushing or loading its value.
+   *
+   * @param boundary the range boundary pattern
+   * @param context the pattern compilation context
+   * @throws UnsupportedRangeBoundaryException if the range boundary type is unsupported
+   */
   private void compileBoundary(IPattern boundary, CompilerPatternContext context) {
     BytecodeBuilder builder = context.function().compiler().builder();
     if (boundary instanceof LiteralPattern literal) {
@@ -41,12 +60,10 @@ public final class RangePatternCompiler implements IPatternCompiler<RangePattern
     }
     if (boundary instanceof VariablePattern variable) {
       Symbol symbol = context.function().compiler().semantic().symbol(variable);
-      if (symbol == null)
-        throw new IllegalStateException("Variable pattern has no semantic symbol: " + variable.name());
       int slot = context.slot(symbol);
       builder.emit(ScopeOpCode.LOAD, slot);
       return;
     }
-    throw new IllegalStateException("Unsupported range boundary: " + boundary.getClass().getSimpleName());
+    throw new UnsupportedRangeBoundaryException(boundary.getClass().getSimpleName());
   }
 }

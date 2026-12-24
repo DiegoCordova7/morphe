@@ -5,6 +5,7 @@ import dev.morphe.ast.expression.FieldAccessExpression;
 import dev.morphe.semantic.exception.argument.NullSemanticArgumentException;
 import dev.morphe.semantic.exception.expression.FieldNotFoundException;
 import dev.morphe.semantic.exception.expression.InvalidFieldAccessException;
+import dev.morphe.semantic.exception.expression.UnexpectedASTTypeException;
 import dev.morphe.semantic.visitors.SemanticExpressionVisitor;
 import dev.morphe.semantic.visitors.context.SemanticContext;
 
@@ -26,6 +27,7 @@ import java.util.List;
  */
 public final class FieldAccessExpressionAnalyzer {
 
+  /** The semantic expression visitor used to analyze the target expression. */
   private final SemanticExpressionVisitor visitor;
 
   /**
@@ -56,24 +58,20 @@ public final class FieldAccessExpressionAnalyzer {
    *     resolve to a composite type
    * @throws FieldNotFoundException if the requested field is not declared
    *     by the target composite type
+   * @throws UnexpectedASTTypeException if an unexpected type is encountered
+   *     during field extraction
    */
   public IASTType analyze(FieldAccessExpression expression, SemanticContext context) {
     if (expression == null) throw new NullSemanticArgumentException("expression");
     if (context == null) throw new NullSemanticArgumentException("context");
     IASTType targetType = expression.target().accept(visitor, context).type();
-
     if (targetType instanceof ArrayType) {
       if (expression.field().equals("length")) return PrimitiveType.INTEGER;
       throw new InvalidFieldAccessException(expression.field(), targetType);
     }
-
-    if (!isCompositeLike(targetType)) {
-      throw new InvalidFieldAccessException(expression.field(), targetType);
-    }
-
+    if (!isCompositeLike(targetType)) throw new InvalidFieldAccessException(expression.field(), targetType);
     List<CompositeType.CompositeField> fields = getCompositeFields(targetType);
     String compositeName = (targetType instanceof CompositeType comp) ? comp.name() : "$anonymous";
-
     return fields.stream()
         .filter(field -> field.name().equals(expression.field()))
         .map(CompositeType.CompositeField::type)
@@ -83,6 +81,9 @@ public final class FieldAccessExpressionAnalyzer {
 
   /**
    * Determines whether an AST type behaves like a composite structure.
+   *
+   * @param type the AST type to check
+   * @return {@code true} if the type is a composite or anonymous composite type; {@code false} otherwise
    */
   private boolean isCompositeLike(IASTType type) {
     return type instanceof CompositeType || type instanceof AnonymousCompositeType;
@@ -90,10 +91,14 @@ public final class FieldAccessExpressionAnalyzer {
 
   /**
    * Extracts the list of fields from a composite-like AST type.
+   *
+   * @param type the composite-like AST type
+   * @return the list of composite fields
+   * @throws UnexpectedASTTypeException if the type is not a recognized composite-like structure
    */
   private List<CompositeType.CompositeField> getCompositeFields(IASTType type) {
     if (type instanceof CompositeType comp) return comp.fields();
     if (type instanceof AnonymousCompositeType anon) return anon.fields();
-    throw new IllegalStateException("Expected composite-like type, got: " + type.getClass().getSimpleName());
+    throw new UnexpectedASTTypeException(type);
   }
 }

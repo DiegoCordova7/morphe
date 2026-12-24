@@ -18,7 +18,14 @@ import dev.morphe.ast.visitor.IExpressionVisitor;
  */
 public final class LiteralExpression implements IExpression {
 
+  /**
+   * The source range corresponding to this expression in the source code.
+   */
   private final SourceRange range;
+
+  /**
+   * The literal value represented by this expression.
+   */
   private final Object value;
 
   /**

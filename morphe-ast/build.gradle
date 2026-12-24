@@ -8,6 +8,11 @@ dependencies {
     testImplementation 'org.junit.jupiter:junit-jupiter'
 }
 
+javadoc {
+    options.memberLevel = JavadocMemberLevel.PUBLIC
+    options.encoding = 'UTF-8'
+}
+
 publishing {
     publications {
         maven(MavenPublication) {

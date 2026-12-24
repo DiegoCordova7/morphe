@@ -45,9 +45,18 @@ public enum KeywordTokenKind implements ITokenKind {
   /** Composite type declaration. */
   TYPE("type"),
 
+  /** Trait type declaration. */
+  TRAIT("trait"),
+
+  /** Type check or trait satisfaction operator. */
+  IS("is"),
+
   /** Array creation expression. */
   NEW("new");
 
+  /**
+   * The source lexeme associated with this keyword kind.
+   */
   private final String lexeme;
 
   /**

@@ -18,21 +18,21 @@ class LambdaDetectorTest extends AParserTest {
   @Test
   void recognizesLambdaWithOneParameter() {
     assertTrue(
-        LambdaDetector.starts(cursor("(Integer x) -> x"))
+        LambdaDetector.starts(cursor("(x : Integer) -> x"))
     );
   }
 
   @Test
   void recognizesLambdaWithMultipleParameters() {
     assertTrue(
-        LambdaDetector.starts(cursor("(Integer a, Integer b) -> a + b"))
+        LambdaDetector.starts(cursor("(a : Integer, b : Integer) -> a + b"))
     );
   }
 
   @Test
   void recognizesLambdaWithNamedTypeParameter() {
     assertTrue(
-        LambdaDetector.starts(cursor("(Person person) -> person.name"))
+        LambdaDetector.starts(cursor("(person : Person) -> person.name"))
     );
   }
 
@@ -40,7 +40,7 @@ class LambdaDetectorTest extends AParserTest {
   void recognizesLambdaWithArrayParameter() {
     assertTrue(
         LambdaDetector.starts(
-            cursor("(Integer[] values) -> values")
+            cursor("(values : Integer[]) -> values")
         )
     );
   }
@@ -49,7 +49,7 @@ class LambdaDetectorTest extends AParserTest {
   void recognizesLambdaWithNestedArrayParameter() {
     assertTrue(
         LambdaDetector.starts(
-            cursor("(Integer[][] values) -> values")
+            cursor("(values : Integer[][]) -> values")
         )
     );
   }
@@ -58,7 +58,7 @@ class LambdaDetectorTest extends AParserTest {
   void recognizesLambdaWithNamedArrayParameter() {
     assertTrue(
         LambdaDetector.starts(
-            cursor("(Person[] people) -> people")
+            cursor("(people : Person[]) -> people")
         )
     );
   }
@@ -73,7 +73,7 @@ class LambdaDetectorTest extends AParserTest {
   @Test
   void rejectsIncompleteLambda() {
     assertFalse(
-        LambdaDetector.starts(cursor("(Integer x)"))
+        LambdaDetector.starts(cursor("(x : Integer)"))
     );
   }
 
@@ -87,14 +87,14 @@ class LambdaDetectorTest extends AParserTest {
   @Test
   void rejectsMissingArrow() {
     assertFalse(
-        LambdaDetector.starts(cursor("(Integer x) 42"))
+        LambdaDetector.starts(cursor("(x : Integer) 42"))
     );
   }
 
   @Test
   void rejectsMissingClosingParenthesis() {
     assertFalse(
-        LambdaDetector.starts(cursor("(Integer x -> x"))
+        LambdaDetector.starts(cursor("(x : Integer -> x"))
     );
   }
 
@@ -109,7 +109,7 @@ class LambdaDetectorTest extends AParserTest {
   void rejectsTrailingComma() {
     assertFalse(
         LambdaDetector.starts(
-            cursor("(Integer x,) -> x")
+            cursor("(x : Integer,) -> x")
         )
     );
   }
@@ -119,10 +119,10 @@ class LambdaDetectorTest extends AParserTest {
     LambdaExpression lambda = assertInstanceOf(
         LambdaExpression.class,
         new LambdaExpressionParser(
-            cursor("(Integer x) -> x")
+            cursor("(x : Integer) -> x")
         ).parse()
     );
     assertEquals(0, lambda.range().start().offset());
-    assertEquals(16, lambda.range().end().offset());
+    assertEquals(18, lambda.range().end().offset());
   }
 }

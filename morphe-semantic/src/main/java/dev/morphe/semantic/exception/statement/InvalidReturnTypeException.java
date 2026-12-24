@@ -8,10 +8,6 @@ import dev.morphe.semantic.exception.SemanticException;
  * compatible with the return type expected by the current function.
  */
 public final class InvalidReturnTypeException extends SemanticException {
-
-  private final IASTType expectedType;
-  private final IASTType actualType;
-
   /**
    * Creates an invalid return type exception.
    *
@@ -19,29 +15,6 @@ public final class InvalidReturnTypeException extends SemanticException {
    * @param actualType the type produced by the returned expression
    */
   public InvalidReturnTypeException(IASTType expectedType, IASTType actualType) {
-    super(
-        "Invalid return type: expected " + expectedType
-            + " but found " + actualType
-    );
-    this.expectedType = expectedType;
-    this.actualType = actualType;
-  }
-
-  /**
-   * Returns the type expected by the current function.
-   *
-   * @return the expected return type
-   */
-  public IASTType expectedType() {
-    return expectedType;
-  }
-
-  /**
-   * Returns the type produced by the returned expression.
-   *
-   * @return the actual return type
-   */
-  public IASTType actualType() {
-    return actualType;
+    super("Invalid return type: expected " + expectedType + " but found " + actualType);
   }
 }

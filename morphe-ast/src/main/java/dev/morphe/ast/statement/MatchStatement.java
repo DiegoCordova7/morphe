@@ -20,15 +20,9 @@ import java.util.Objects;
  *
  * <pre>{@code
  * match (value) {
- *     1 => {
- *         statement;
- *     }
- *     2 | 3 => {
- *         otherStatement;
- *     }
- *     default => {
- *         fallbackStatement;
- *     }
+ *     1 => statement;
+ *     2 | 3 => otherStatement;
+ *     default => fallbackStatement;
  * }
  * }</pre>
  *
@@ -37,8 +31,19 @@ import java.util.Objects;
  */
 public final class MatchStatement implements IStatement {
 
+  /**
+   * The source range corresponding to this match statement in the source code.
+   */
   private final SourceRange range;
+
+  /**
+   * The expression whose value is being matched against the cases.
+   */
   private final IExpression value;
+
+  /**
+   * The immutable list of match cases evaluated in this match statement.
+   */
   private final List<MatchCase> cases;
 
   /**
@@ -114,7 +119,14 @@ public final class MatchStatement implements IStatement {
    */
   public static final class MatchCase {
 
+    /**
+     * The pattern matched against the expression value in this match case.
+     */
     private final IPattern pattern;
+
+    /**
+     * The statement executed when this match case is selected.
+     */
     private final IStatement body;
 
     /**

@@ -40,8 +40,19 @@ import java.util.Objects;
  */
 public final class ArrayCreationExpression implements IExpression {
 
+  /**
+   * The source range corresponding to this array creation expression in the source code.
+   */
   private final SourceRange range;
+
+  /**
+   * The declared element type of the array being created.
+   */
   private final IASTType elementType;
+
+  /**
+   * The immutable list of expressions defining the dimensions of the array.
+   */
   private final List<IExpression> dimensions;
 
   /**

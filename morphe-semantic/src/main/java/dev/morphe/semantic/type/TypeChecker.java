@@ -2,6 +2,7 @@ package dev.morphe.semantic.type;
 
 import dev.morphe.ast.type.*;
 import dev.morphe.semantic.exception.argument.NullSemanticArgumentException;
+import dev.morphe.semantic.exception.type.UnexpectedTypeException;
 import dev.morphe.semantic.symbol.SymbolTable;
 
 import java.util.List;
@@ -16,21 +17,20 @@ import java.util.List;
  *
  * <p>Type compatibility is structural rather than nominal. In particular,
  * composite types (both named and anonymous) are compared according to the fields they provide and
- * require, rather than according to their declared type names.
- * </p>
+ * require, rather than according to their declared type names.</p>
  *
  * <p>For example, given:</p>
  * <pre>{@code
- *  type Person {
- *     String  : name,
- *     String  : surname,
- *     Integer : age
- *  }
+ *   type Person {
+ *     name : String;
+ *     surname: String;
+ *     age : Integer;
+ *   }
  *
- * type Worker {
- *     String : name,
- *     String : surname
- * }
+ *   type Worker {
+ *     name : String;
+ *     surname : String;
+ *   }
  * }</pre>
  *
  * <p>{@code Person} is compatible with {@code Worker}, because a
@@ -65,6 +65,7 @@ import java.util.List;
  */
 public final class TypeChecker {
 
+  /** The type resolver used to resolve named type references before compatibility checks. */
   private final TypeResolver resolver;
 
   /**
@@ -74,7 +75,7 @@ public final class TypeChecker {
    * to resolve named type references before compatibility is checked.</p>
    *
    * @param symbols the symbol table used for named type resolution
-   * @throws NullSemanticArgumentException if {@code symbols} is null
+   * @throws NullSemanticArgumentException if {@code symbols} is {@code null}
    */
   public TypeChecker(SymbolTable symbols) {
     if (symbols == null) throw new NullSemanticArgumentException("symbols");
@@ -97,21 +98,23 @@ public final class TypeChecker {
    * <p>For example, if {@code Person} contains all fields required by
    * {@code Worker}, then:</p>
    * <pre>{@code
-   *    areCompatible(Person, Worker) == true
-   *    areCompatible(Worker, Person) == false
+   *   areCompatible(Person, Worker) == true
+   *   areCompatible(Worker, Person) == false
    * }</pre>
    *
    * @param left the type being provided
    * @param right the type being required
    * @return {@code true} if {@code left} satisfies the requirements of
    *     {@code right}; {@code false} otherwise
-   * @throws NullSemanticArgumentException if either type is null
+   * @throws NullSemanticArgumentException if either type is {@code null}
    */
   public boolean areCompatible(IASTType left, IASTType right) {
     if (left == null) throw new NullSemanticArgumentException("left");
     if (right == null) throw new NullSemanticArgumentException("right");
     IASTType resolvedLeft = resolver.resolve(left);
     IASTType resolvedRight = resolver.resolve(right);
+    if (resolvedLeft instanceof ImmutableType immLeft) resolvedLeft = immLeft.innerType();
+    if (resolvedRight instanceof ImmutableType immRight) resolvedRight = immRight.innerType();
     return check(resolvedLeft, resolvedRight);
   }
 
@@ -186,12 +189,12 @@ public final class TypeChecker {
    *
    * @param type the composite-like AST type
    * @return the list of composite fields
-   * @throws IllegalArgumentException if the type is not composite-like
+   * @throws UnexpectedTypeException if the type is not composite-like
    */
   private List<CompositeType.CompositeField> getFields(IASTType type) {
     if (type instanceof CompositeType comp) return comp.fields();
     if (type instanceof AnonymousCompositeType anon) return anon.fields();
-    throw new IllegalArgumentException("Expected composite-like type, got: " + type.getClass().getSimpleName());
+    throw new UnexpectedTypeException("Expected composite-like type, got: " + type.getClass().getSimpleName());
   }
 
   /**
@@ -199,8 +202,7 @@ public final class TypeChecker {
    *
    * <p>Every field required by the {@code required} fields must be present in
    * the {@code provided} fields and its type must be compatible with the
-   * required field type. Additional fields in the provided fields are allowed.
-   * </p>
+   * required field type. Additional fields in the provided fields are allowed.</p>
    *
    * <p>Field names are significant because they identify the structural
    * requirements, while the names of the composite types themselves are not.</p>

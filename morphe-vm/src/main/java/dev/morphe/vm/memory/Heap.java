@@ -68,6 +68,13 @@ public final class Heap {
    */
   public record Snapshot(Map<Integer, IValue> values, int nextAddress) {
 
+    /**
+     * Creates an immutable snapshot of the heap state, validating and copying the values map.
+     *
+     * @param values a map containing the allocated heap values indexed by their address
+     * @param nextAddress the next available memory address for allocation
+     * @throws NullArgumentException if {@code values} is {@code null}
+     */
     public Snapshot {
       if (values == null) throw new NullArgumentException("values");
       values = Map.copyOf(values);

@@ -25,6 +25,9 @@ import dev.morphe.vm.exception.argument.NullArgumentException;
  */
 public final class RuntimeTypeChecker {
 
+  /**
+   * Private constructor to prevent instantiation of this utility class.
+   */
   private RuntimeTypeChecker() {}
 
   /**

@@ -21,9 +21,24 @@ import dev.morphe.ast.visitor.IExpressionVisitor;
  */
 public final class IfExpression implements IExpression {
 
+  /**
+   * The source range corresponding to this if expression in the source code.
+   */
   private final SourceRange range;
+
+  /**
+   * The condition expression evaluated by this if expression.
+   */
   private final IExpression condition;
+
+  /**
+   * The expression evaluated if the condition evaluates to true.
+   */
   private final IExpression thenBranch;
+
+  /**
+   * The expression evaluated if the condition evaluates to false.
+   */
   private final IExpression elseBranch;
 
   /**

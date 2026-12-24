@@ -14,7 +14,14 @@ import dev.morphe.ast.visitor.IExpressionVisitor;
  */
 public final class VariableExpression implements IExpression {
 
+  /**
+   * The source range corresponding to this variable expression in the source code.
+   */
   private final SourceRange range;
+
+  /**
+   * The name of the variable referenced by this expression.
+   */
   private final String name;
 
   /**

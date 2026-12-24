@@ -1,6 +1,5 @@
 package dev.morphe.semantic.exception.expression;
 
-import dev.morphe.ast.statement.IStatement;
 import dev.morphe.semantic.exception.SemanticException;
 
 /**
@@ -13,24 +12,10 @@ import dev.morphe.semantic.exception.SemanticException;
  */
 public final class InvalidAttemptBodyException extends SemanticException {
 
-  private final IStatement statement;
-
   /**
    * Creates an exception for an invalid final statement.
-   *
-   * @param statement the statement that cannot produce the body result
    */
-  public InvalidAttemptBodyException(IStatement statement) {
+  public InvalidAttemptBodyException() {
     super("Last statement of attempt body must be an expression statement");
-    this.statement = statement;
-  }
-
-  /**
-   * Returns the invalid final statement.
-   *
-   * @return the statement that caused the error
-   */
-  public IStatement statement() {
-    return statement;
   }
 }

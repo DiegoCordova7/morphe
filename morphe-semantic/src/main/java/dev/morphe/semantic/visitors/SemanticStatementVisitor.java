@@ -22,24 +22,70 @@ import dev.morphe.semantic.visitors.validator.SemanticArgumentValidator;
  */
 public final class SemanticStatementVisitor implements IStatementVisitor<StatementResult, SemanticContext> {
 
+  /** Shared semantic expression visitor used to analyze expressions within statements. */
   private final SemanticExpressionVisitor expressionVisitor;
 
-  private final ExpressionStatementAnalyzer expressionStatement = new ExpressionStatementAnalyzer();
-  private final VariableDeclarationStatementAnalyzer variableDeclarationStatement = new VariableDeclarationStatementAnalyzer();
-  private final AssignmentStatementAnalyzer assignmentStatement = new AssignmentStatementAnalyzer();
-  private final BlockStatementAnalyzer blockStatement = new BlockStatementAnalyzer();
-  private final ContinueStatementAnalyzer continueStatement = new ContinueStatementAnalyzer();
-  private final BreakStatementAnalyzer breakStatement = new BreakStatementAnalyzer();
-  private final ReturnStatementAnalyzer returnStatement = new ReturnStatementAnalyzer();
-  private final IfStatementAnalyzer ifStatement = new IfStatementAnalyzer();
-  private final MatchStatementAnalyzer matchStatement = new MatchStatementAnalyzer();
-  private final WhileStatementAnalyzer whileStatement = new WhileStatementAnalyzer();
-  private final DoWhileStatementAnalyzer doWhileStatement = new DoWhileStatementAnalyzer();
-  private final ForStatementAnalyzer forStatement = new ForStatementAnalyzer();
+  /** Analyzer for expression statement nodes. */
+  private final ExpressionStatementAnalyzer expressionStatement;
 
+  /** Analyzer for variable declaration statement nodes. */
+  private final VariableDeclarationStatementAnalyzer variableDeclarationStatement;
+
+  /** Analyzer for assignment statement nodes. */
+  private final AssignmentStatementAnalyzer assignmentStatement;
+
+  /** Analyzer for block statement nodes. */
+  private final BlockStatementAnalyzer blockStatement;
+
+  /** Analyzer for continue statement nodes. */
+  private final ContinueStatementAnalyzer continueStatement;
+
+  /** Analyzer for break statement nodes. */
+  private final BreakStatementAnalyzer breakStatement;
+
+  /** Analyzer for return statement nodes. */
+  private final ReturnStatementAnalyzer returnStatement;
+
+  /** Analyzer for conditional if statement nodes. */
+  private final IfStatementAnalyzer ifStatement;
+
+  /** Analyzer for pattern matching statement nodes. */
+  private final MatchStatementAnalyzer matchStatement;
+
+  /** Analyzer for while loop statement nodes. */
+  private final WhileStatementAnalyzer whileStatement;
+
+  /** Analyzer for do-while loop statement nodes. */
+  private final DoWhileStatementAnalyzer doWhileStatement;
+
+  /** Analyzer for for loop statement nodes. */
+  private final ForStatementAnalyzer forStatement;
+
+  /** Analyzer for destructuring statement nodes. */
+  private final DestructuringStatementAnalyzer destructuringStatement;
+
+  /**
+   * Creates a new semantic statement visitor using the specified expression visitor.
+   *
+   * @param expressionVisitor the expression visitor used by statement analyzers
+   * @throws NullSemanticArgumentException if {@code expressionVisitor} is {@code null}
+   */
   public SemanticStatementVisitor(SemanticExpressionVisitor expressionVisitor) {
     if (expressionVisitor == null) throw new NullSemanticArgumentException("expressionVisitor");
     this.expressionVisitor = expressionVisitor;
+    this.expressionStatement = new ExpressionStatementAnalyzer();
+    this.variableDeclarationStatement = new VariableDeclarationStatementAnalyzer();
+    this.assignmentStatement = new AssignmentStatementAnalyzer();
+    this.blockStatement = new BlockStatementAnalyzer();
+    this.continueStatement = new ContinueStatementAnalyzer();
+    this.breakStatement = new BreakStatementAnalyzer();
+    this.returnStatement = new ReturnStatementAnalyzer();
+    this.ifStatement = new IfStatementAnalyzer();
+    this.matchStatement = new MatchStatementAnalyzer();
+    this.whileStatement = new WhileStatementAnalyzer();
+    this.doWhileStatement = new DoWhileStatementAnalyzer();
+    this.forStatement = new ForStatementAnalyzer();
+    this.destructuringStatement = new DestructuringStatementAnalyzer();
   }
 
   /**
@@ -197,5 +243,17 @@ public final class SemanticStatementVisitor implements IStatementVisitor<Stateme
   @Override
   public StatementResult visit(ReturnStatement statement, SemanticContext context) {
     return returnStatement.analyze(statement, context, expressionVisitor);
+  }
+
+  /**
+   * Visits a destructuring statement.
+   *
+   * @param statement the destructuring statement being visited
+   * @param context   the operational context passed through the traversal
+   * @return the result produced by the visitor
+   */
+  @Override
+  public StatementResult visit(DestructuringStatement statement, SemanticContext context) {
+    return destructuringStatement.analyze(statement, context);
   }
 }

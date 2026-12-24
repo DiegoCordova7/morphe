@@ -4,10 +4,18 @@ import dev.morphe.ast.operator.BinaryOperator;
 import dev.morphe.ast.type.CompositeType;
 import dev.morphe.ast.type.IASTType;
 import dev.morphe.ast.type.PrimitiveType;
+import dev.morphe.ast.type.TraitType;
 import dev.morphe.semantic.exception.expression.InvalidBinaryOperandException;
 
+/**
+ * Resolves the resulting AST type of binary operations in Morphe programs,
+ * handling arithmetic, comparisons, logical operations, and structural matching.
+ */
 public final class BinaryOperationResolver {
 
+  /**
+   * Creates a new binary operation resolver.
+   */
   public BinaryOperationResolver() {}
 
   /**
@@ -16,14 +24,17 @@ public final class BinaryOperationResolver {
    * @param operator the binary operator
    * @param left the type of the left operand
    * @param right the type of the right operand
+   * @param checker the type compatibility checker
    * @return the resulting AST type
+   * @throws InvalidBinaryOperandException if the operand types are invalid for the operator
    */
   public IASTType resolve(BinaryOperator operator, IASTType left, IASTType right, TypeChecker checker) {
     return switch (operator) {
       case ADD -> resolveAddition(left, right);
       case SUBTRACT, MULTIPLY, DIVIDE, MODULO -> resolveArithmetic(operator, left, right);
       case EQUAL, NOT_EQUAL -> resolveEquality(operator, left, right, checker);
-      case STRUCT_MATCH -> resolveStructMatch(left, right, checker);
+      case STRUCT_MATCH -> resolveStructMatch(left, right);
+      case IS -> resolveTraitCheck(left, right);
       case GREATER, GREATER_OR_EQUAL, LESS, LESS_OR_EQUAL -> resolveComparison(operator, left, right);
       case AND, OR -> resolveLogical(operator, left, right);
     };
@@ -35,7 +46,8 @@ public final class BinaryOperationResolver {
    * <p>Addition supports numeric operands and string concatenation.
    * Numeric operations produce an integer result when both operands are
    * integers, otherwise a double result. String concatenation produces a
-   * string result.</p>
+   * string result.
+   * </p>
    *
    * @param left the left operand type
    * @param right the right operand type
@@ -53,7 +65,8 @@ public final class BinaryOperationResolver {
    * Resolves the result type of an arithmetic operation.
    *
    * <p>Both operands must be numeric. Integer operations produce an integer
-   * result, while any operation involving a double produces a double result.</p>
+   * result, while any operation involving a double produces a double result.
+   * </p>
    *
    * @param operator the arithmetic operator
    * @param left the left operand type
@@ -73,15 +86,15 @@ public final class BinaryOperationResolver {
    * <p>Equality is allowed when either operand type is compatible with the
    * other. Checking both directions accommodates directional structural
    * compatibility and allows {@code null} to participate in equality
-   * comparisons.</p>
+   * comparisons.
+   * </p>
    *
    * @param operator the equality operator
    * @param left the left operand type
    * @param right the right operand type
    * @param checker the type compatibility checker
    * @return {@link PrimitiveType#BOOLEAN}
-   * @throws InvalidBinaryOperandException if the operand types are
-   *     incompatible
+   * @throws InvalidBinaryOperandException if the operand types are incompatible
    */
   private IASTType resolveEquality(BinaryOperator operator, IASTType left, IASTType right, TypeChecker checker) {
     if (!checker.areCompatible(left, right) && !checker.areCompatible(right, left))
@@ -93,17 +106,35 @@ public final class BinaryOperationResolver {
    * Resolves the result type of a structural match operation.
    *
    * <p>Structural match requires compatible operand types and always produces
-   * a boolean result.</p>
+   * a boolean result.
+   * </p>
    *
    * @param left the left operand type
    * @param right the right operand type
-   * @param checker the type compatibility checker
    * @return {@link PrimitiveType#BOOLEAN}
    * @throws InvalidBinaryOperandException if the operand types are incompatible
    */
-  private IASTType resolveStructMatch(IASTType left, IASTType right, TypeChecker checker) {
+  private IASTType resolveStructMatch(IASTType left, IASTType right) {
     if (!(left instanceof CompositeType) || !(right instanceof CompositeType))
       throw new InvalidBinaryOperandException(BinaryOperator.STRUCT_MATCH, left, right);
+    return PrimitiveType.BOOLEAN;
+  }
+
+  /**
+   * Resolves the result type of a trait check operation ({@code is}).
+   *
+   * <p>The left operand must be a composite type and the right operand
+   * must be a trait type. The operation always produces a boolean result.
+   * </p>
+   *
+   * @param left the left operand type (target composite)
+   * @param right the right operand type (trait contract)
+   * @return {@link PrimitiveType#BOOLEAN}
+   * @throws InvalidBinaryOperandException if the left operand is not a composite or the right is not a trait
+   */
+  private IASTType resolveTraitCheck(IASTType left, IASTType right) {
+    if (!(left instanceof CompositeType) || !(right instanceof TraitType))
+      throw new InvalidBinaryOperandException(BinaryOperator.IS, left, right);
     return PrimitiveType.BOOLEAN;
   }
 
@@ -111,7 +142,8 @@ public final class BinaryOperationResolver {
    * Resolves the result type of a relational comparison.
    *
    * <p>Both operands must be numeric. Relational operators always produce
-   * a boolean result.</p>
+   * a boolean result.
+   * </p>
    *
    * @param operator the relational operator
    * @param left the left operand type
@@ -128,7 +160,8 @@ public final class BinaryOperationResolver {
    * Resolves the result type of a logical operation.
    *
    * <p>Both operands must be boolean. Logical operators always produce a
-   * boolean result.</p>
+   * boolean result.
+   * </p>
    *
    * @param operator the logical operator
    * @param left the left operand type
@@ -146,7 +179,7 @@ public final class BinaryOperationResolver {
    * Determines whether a type represents a numeric primitive.
    *
    * @param type the AST type to inspect
-   * @return {@code true} if the type is integer or double
+   * @return {@code true} if the type is integer or double; {@code false} otherwise
    */
   private boolean isNumeric(IASTType type) {
     return type == PrimitiveType.INTEGER || type == PrimitiveType.DOUBLE;

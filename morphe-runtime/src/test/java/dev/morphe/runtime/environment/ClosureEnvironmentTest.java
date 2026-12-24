@@ -2,6 +2,7 @@ package dev.morphe.runtime.environment;
 
 import dev.morphe.runtime.exception.argument.InvalidClosureEnvironmentIndexException;
 import dev.morphe.runtime.exception.argument.InvalidFunctionIdException;
+import dev.morphe.runtime.exception.argument.InvalidSnapshotVariableCountException;
 import dev.morphe.runtime.exception.argument.NullArgumentException;
 import dev.morphe.runtime.value.primitive.numeric.IntegerValue;
 import org.junit.jupiter.api.Test;
@@ -129,6 +130,6 @@ class ClosureEnvironmentTest {
     ClosureEnvironment.Snapshot snapshot = new ClosureEnvironment.Snapshot(
         List.of(new IntegerValue(10), new IntegerValue(20))
     );
-    assertThrows(IllegalArgumentException.class, () -> environment.restore(snapshot));
+    assertThrows(InvalidSnapshotVariableCountException.class, () -> environment.restore(snapshot));
   }
 }

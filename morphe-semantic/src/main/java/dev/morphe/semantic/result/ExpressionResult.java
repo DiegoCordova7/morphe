@@ -17,21 +17,21 @@ import dev.morphe.ast.type.IASTType;
  */
 public final class ExpressionResult {
 
+  /** The resolved AST type of the expression. */
   private final IASTType type;
+
+  /** Indicates whether the expression represents an assignable memory location. */
   private final boolean assignable;
-  private final boolean mutable;
 
   /**
    * Creates an expression analysis result.
    *
    * @param type the resolved expression type
    * @param assignable whether the expression represents an assignable location
-   * @param mutable whether the assignable location may be modified
    */
-  public ExpressionResult(IASTType type, boolean assignable, boolean mutable) {
+  public ExpressionResult(IASTType type, boolean assignable) {
     this.type = type;
     this.assignable = assignable;
-    this.mutable = mutable;
   }
 
   /**
@@ -58,6 +58,6 @@ public final class ExpressionResult {
    * @return {@code true} if the expression is mutable
    */
   public boolean mutable() {
-    return mutable;
+    return assignable && !type.isImmutable();
   }
 }

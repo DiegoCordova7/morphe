@@ -16,6 +16,9 @@ import dev.morphe.ast.visitor.IStatementVisitor;
  */
 public final class BreakStatement implements IStatement {
 
+  /**
+   * The source range corresponding to this break statement in the source code.
+   */
   private final SourceRange range;
 
   /**

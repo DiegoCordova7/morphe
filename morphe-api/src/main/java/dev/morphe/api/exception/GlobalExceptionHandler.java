@@ -8,12 +8,22 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 /**
- * Prevents unhandled errors from returning Spring's default error page
- * and guarantees the frontend always receives the same JSON response shape.
+ * Global exception handler for the Morphe REST API.
+ *
+ * <p>
+ *  Prevents unhandled errors from returning Spring's default error page
+ *  and guarantees the frontend always receives a consistent JSON response shape.
+ * </p>
  */
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
+  /**
+   * Handles validation errors thrown when method arguments are invalid.
+   *
+   * @param ex the validation exception caught
+   * @return a response entity containing the standardized error DTO with a bad request status
+   */
   @ExceptionHandler(MethodArgumentNotValidException.class)
   public ResponseEntity<ExecutionResultDto> handleValidationError(MethodArgumentNotValidException ex) {
     String message = ex.getBindingResult()
@@ -25,6 +35,12 @@ public class GlobalExceptionHandler {
     return ResponseEntity.badRequest().body(new ExecutionResultDto(false, null, message, null, null));
   }
 
+  /**
+   * Handles any unexpected general exceptions thrown across controllers or services.
+   *
+   * @param ex the unexpected exception caught
+   * @return a response entity containing the standardized internal server error DTO
+   */
   @ExceptionHandler(Exception.class)
   public ResponseEntity<ExecutionResultDto> handleUnexpectedError(Exception ex) {
     return ResponseEntity

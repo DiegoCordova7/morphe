@@ -21,13 +21,40 @@ import dev.morphe.semantic.visitors.validator.SemanticArgumentValidator;
  */
 public final class SemanticPatternVisitor implements IPatternVisitor<SemanticContext> {
 
-  private final DefaultPatternAnalyzer defaultPattern = new DefaultPatternAnalyzer();
-  private final LiteralPatternAnalyzer literalPattern = new LiteralPatternAnalyzer();
-  private final OrPatternAnalyzer orPattern = new OrPatternAnalyzer();
-  private final RangePatternAnalyzer rangePattern = new RangePatternAnalyzer();
-  private final VariablePatternAnalyzer variablePattern = new VariablePatternAnalyzer();
-  private final ArrayPatternAnalyzer arrayPattern = new ArrayPatternAnalyzer();
-  private final CompositePatternAnalyzer compositePattern = new CompositePatternAnalyzer();
+  /** Analyzer for default (wildcard/fallback) pattern nodes. */
+  private final DefaultPatternAnalyzer defaultPattern;
+
+  /** Analyzer for literal value pattern nodes. */
+  private final LiteralPatternAnalyzer literalPattern;
+
+  /** Analyzer for logical OR pattern nodes. */
+  private final OrPatternAnalyzer orPattern;
+
+  /** Analyzer for range pattern nodes. */
+  private final RangePatternAnalyzer rangePattern;
+
+  /** Analyzer for variable binding pattern nodes. */
+  private final VariablePatternAnalyzer variablePattern;
+
+  /** Analyzer for array pattern nodes. */
+  private final ArrayPatternAnalyzer arrayPattern;
+
+  /** Analyzer for composite type pattern nodes. */
+  private final CompositePatternAnalyzer compositePattern;
+
+  /**
+   * Creates a new semantic pattern visitor and instantiates all
+   * underlying pattern analyzers required for the compilation pipeline.
+   */
+  public SemanticPatternVisitor() {
+    defaultPattern = new DefaultPatternAnalyzer();
+    literalPattern = new LiteralPatternAnalyzer();
+    orPattern = new OrPatternAnalyzer();
+    rangePattern = new RangePatternAnalyzer();
+    variablePattern = new VariablePatternAnalyzer();
+    arrayPattern = new ArrayPatternAnalyzer();
+    compositePattern = new CompositePatternAnalyzer();
+  }
 
   /**
    * Performs semantic analysis of a pattern using the appropriate

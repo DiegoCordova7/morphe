@@ -15,8 +15,16 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/api/morphe")
 public class MorpheController {
 
+  /**
+   * The execution service handling compilation and VM runs.
+   */
   private final MorpheExecutionService executionService;
 
+  /**
+   * Creates a new Morphe controller with the specified execution service.
+   *
+   * @param executionService the execution service handling compilation and VM runs
+   */
   public MorpheController(MorpheExecutionService executionService) {
     this.executionService = executionService;
   }
@@ -24,8 +32,8 @@ public class MorpheController {
   /**
    * Compiles and executes a new Morphe code snippet, initializing an interactive session if needed.
    *
-   * @param request The container holding the raw source code.
-   * @return The execution result including output logs, vm state, and a session identifier.
+   * @param request the container holding the raw source code
+   * @return the execution result including output logs, VM state, and a session identifier
    */
   @PostMapping("/run")
   public ExecutionResultDto runCode(@Valid @RequestBody RunRequest request) {
@@ -35,9 +43,9 @@ public class MorpheController {
   /**
    * Resumes a paused execution session by providing the required user input.
    *
-   * @param sessionId The unique identifier of the active execution session.
-   * @param request   The container holding the input string.
-   * @return The updated execution result after processing the input.
+   * @param sessionId the unique identifier of the active execution session
+   * @param request the container holding the input string
+   * @return the updated execution result after processing the input
    */
   @PostMapping("/run/{sessionId}/input")
   public ExecutionResultDto provideInput(

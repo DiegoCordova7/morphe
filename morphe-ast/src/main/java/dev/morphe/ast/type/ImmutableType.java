@@ -11,6 +11,9 @@ import java.util.Objects;
  */
 public final class ImmutableType implements IASTType {
 
+  /**
+   * The inner type wrapped by this immutable type modifier.
+   */
   private final IASTType innerType;
 
   /**
@@ -57,6 +60,6 @@ public final class ImmutableType implements IASTType {
 
   @Override
   public String toString() {
-    return "#" + innerType.toString();
+    return "#" + innerType;
   }
 }

@@ -1,18 +1,3 @@
-/*
- * Copyright 2026 DiegoCordova
- *
- * Licensed under the Apache License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
- *
- *     https://www.apache.org/licenses/LICENSE-2.0
- *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
- * limitations under the License.
- */
 package dev.morphe.runtime.value.composite;
 
 import dev.morphe.runtime.exception.argument.NullArgumentException;
@@ -48,7 +33,14 @@ import java.util.Map;
  */
 public final class CompositeValue implements ICompositeValue {
 
+  /**
+   * The declared composite type of this value.
+   */
   private final CompositeType type;
+
+  /**
+   * The mapping of field names to their values.
+   */
   private final Map<String, IValue> values;
 
   /**
@@ -167,7 +159,12 @@ public final class CompositeValue implements ICompositeValue {
    * composite value.
    *
    * <p>This value must contain every field required by the other value
-   * and each corresponding field value must be equal.</p>
+   * and each corresponding field value must be equal.
+   * </p>
+   *
+   * @param other the composite value to match against
+   * @return {@code true} if this value structurally matches the other value;
+   *         {@code false} otherwise
    */
   public boolean matchesShape(CompositeValue other) {
     if (other == null) return false;
@@ -273,5 +270,17 @@ public final class CompositeValue implements ICompositeValue {
           .append(values.get(field.name()));
     }
     return builder.append("}").toString();
+  }
+
+  /**
+   * Determines whether this composite value satisfies the specified trait.
+   *
+   * @param trait the trait type to check against
+   * @return {@code true} if this value satisfies the trait; {@code false} otherwise
+   * @throws NullArgumentException if {@code trait} is {@code null}
+   */
+  public boolean satisfies(TraitType trait) {
+    if (trait == null) throw new NullArgumentException("trait");
+    return type.satisfies(trait);
   }
 }

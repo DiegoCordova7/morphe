@@ -21,7 +21,9 @@ public interface IASTType {
    *
    * @return true if the type is immutable, false otherwise
    */
-  boolean isImmutable();
+  default boolean isImmutable(){
+    return false;
+  }
 
   /**
    * Returns a human-readable string representation of this type,

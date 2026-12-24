@@ -1,18 +1,3 @@
-/*
- * Copyright 2026 DiegoCordova
- *
- * Licensed under the Apache License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
- *
- *     https://www.apache.org/licenses/LICENSE-2.0
- *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
- * limitations under the License.
- */
 package dev.morphe.bytecode.instructions.opcodes;
 
 /**
@@ -63,19 +48,37 @@ public enum CompositeOpCode implements IOpCode {
    * and the model (right). Pops both and pushes true if the target
    * contains all fields and matching values of the model.</p>
    */
-  STRUCT_MATCH(0);
+  STRUCT_MATCH(0),
 
+  /**
+   * Checks if a composite value satisfies a specified trait type.
+   *
+   * <p>Expects a composite value (or reference) on the stack, pops it,
+   * and pushes true if the composite satisfies the trait defined by the
+   * constant pool index or type table index.
+   * </p>
+   *
+   * <p>Operand:</p>
+   * <ul>
+   *   <li>index of the trait type in the program type table or constant pool</li>
+   * </ul>
+   */
+  TRAIT_SATISFIES(1);
+
+  /**
+   * The number of operands associated with this composite bytecode operation.
+   */
   private final int operandCount;
 
+  /**
+   * Constructs a new composite opcode with the specified operand count.
+   *
+   * @param operandCount the number of operands required by the opcode
+   */
   CompositeOpCode(int operandCount) {
     this.operandCount = operandCount;
   }
 
-  /**
-   * Returns the number of immediate operands required by this opcode.
-   *
-   * @return the required operand count
-   */
   @Override
   public int operandCount() {
     return operandCount;

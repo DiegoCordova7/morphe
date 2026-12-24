@@ -26,8 +26,19 @@ import dev.morphe.ast.visitor.IStatementVisitor;
  */
 public final class DoWhileStatement implements IStatement {
 
+  /**
+   * The source range corresponding to this do-while statement in the source code.
+   */
   private final SourceRange range;
+
+  /**
+   * The block statement executed during each iteration of the do-while loop.
+   */
   private final BlockStatement body;
+
+  /**
+   * The boolean condition evaluated after each iteration to determine if the loop continues.
+   */
   private final IExpression condition;
 
   /**
@@ -42,7 +53,6 @@ public final class DoWhileStatement implements IStatement {
     if (range == null) throw new NullArgumentException("range");
     if (body == null) throw new NullArgumentException("body");
     if (condition == null) throw new NullArgumentException("condition");
-
     this.range = range;
     this.body = body;
     this.condition = condition;

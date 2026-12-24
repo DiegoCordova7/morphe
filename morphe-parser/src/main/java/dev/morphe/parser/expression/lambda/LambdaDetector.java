@@ -14,19 +14,24 @@ import dev.morphe.parser.cursor.TokenCursor;
  * <p>Supported parameter list forms include:</p>
  *
  * <pre>{@code
- * () -> expression
- * (Integer value) -> expression
- * (Integer[] values) -> expression
- * (Integer[][] matrix) -> expression
- * (Integer a, String b) -> expression
- * (Person person) -> expression
- * }</pre>
+ *  () -> expression
+ *  (value : Integer) -> expression
+ *  (values : Integer[]) -> expression
+ *  (matrix : Integer[][]) -> expression
+ *  (a : Integer, b : String) -> expression
+ *  (person : Person) -> expression
+ * }
+ * </pre>
  *
  * <p>This class performs syntactic lookahead only. It does not consume
- * tokens or construct any AST nodes.</p>
+ * tokens or construct any AST nodes.
+ * </p>
  */
 public final class LambdaDetector {
 
+  /**
+   * Private constructor to prevent instantiation of this utility class.
+   */
   private LambdaDetector() {}
 
   /**
@@ -35,7 +40,8 @@ public final class LambdaDetector {
    *
    * <p>The current token must be a left parenthesis. The detector then
    * verifies that the contents form a valid typed parameter list and
-   * that the list is immediately followed by the lambda arrow.</p>
+   * that the list is immediately followed by the lambda arrow.
+   * </p>
    *
    * @param cursor the token cursor used for lookahead
    * @return {@code true} if the current token sequence starts a lambda
@@ -47,11 +53,13 @@ public final class LambdaDetector {
     if (cursor.peek(offset).kind() == PunctuationTokenKind.RIGHT_PAREN)
       return cursor.peek(offset + 1).kind() == OperatorTokenKind.ARROW;
     while (true) {
+      if (cursor.peek(offset).kind() != IdentifierTokenKind.IDENTIFIER) return false;
+      offset++;
+      if (cursor.peek(offset).kind() != PunctuationTokenKind.COLON) return false;
+      offset++;
       if (!isTypeStart(cursor.peek(offset).kind())) return false;
       offset++;
       while (isArraySuffix(cursor, offset)) offset += 2;
-      if (cursor.peek(offset).kind() != IdentifierTokenKind.IDENTIFIER) return false;
-      offset++;
       ITokenKind next = cursor.peek(offset).kind();
       if (next == PunctuationTokenKind.RIGHT_PAREN) return cursor.peek(offset + 1).kind() == OperatorTokenKind.ARROW;
       if (next != PunctuationTokenKind.COMMA) return false;

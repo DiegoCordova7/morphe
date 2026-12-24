@@ -25,13 +25,29 @@ import java.util.List;
 
 /**
  * Parses {@code attempt} expressions.
+ *
+ * <p>An attempt expression evaluates a guarded block of code, providing
+ * fallback behavior and optional error-specific exception handlers.</p>
  */
 public final class AttemptExpressionParser extends AbstractParser implements IExpressionParser {
 
+  /**
+   * Creates an attempt expression parser using the specified token cursor.
+   *
+   * @param cursor the token cursor used to read the source tokens
+   */
   public AttemptExpressionParser(TokenCursor cursor) {
     super(cursor);
   }
 
+  /**
+   * Parses an attempt expression from the current parser position.
+   *
+   * <p>Consumes the attempt block, the fallback expression, and any subsequent
+   * error handlers, constructing the corresponding {@link AttemptExpression} node.</p>
+   *
+   * @return the parsed attempt expression
+   */
   @Override
   public IExpression parse() {
     Token start = consume(KeywordTokenKind.ATTEMPT);

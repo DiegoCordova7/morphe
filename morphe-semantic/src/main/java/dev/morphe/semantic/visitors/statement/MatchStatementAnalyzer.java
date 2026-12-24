@@ -48,9 +48,7 @@ public final class MatchStatementAnalyzer {
       for (MatchStatement.MatchCase matchCase : statement.cases()) {
         patternVisitor.analyze(matchCase.pattern(), context);
         StatementResult caseResult = matchCase.body().accept(statementVisitor, context);
-        if (caseResult == null || !caseResult.alwaysReturns()) {
-          alwaysReturns = false;
-        }
+        if (caseResult == null || !caseResult.alwaysReturns()) alwaysReturns = false;
       }
     } finally {
       context.expectedType(previousExpectedType);

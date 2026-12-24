@@ -115,7 +115,7 @@ public class PrimaryParserTest extends AParserTest {
   @Test
   void parsesLambdaExpression() {
     LambdaExpression expression = (LambdaExpression) new PrimaryParser(
-        cursor("(Integer x) -> x")
+        cursor("(x : Integer) -> x")
     ).parse();
     assertInstanceOf(LambdaExpression.class, expression);
     assertEquals(1, expression.parameters().size());

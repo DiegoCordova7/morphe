@@ -13,7 +13,14 @@ import java.util.List;
  */
 public final class WebIOHandler implements IOutputHandler {
 
+  /**
+   * Internal buffer storing the lines printed during execution.
+   */
   private final List<String> outputLog = new ArrayList<>();
+
+  /**
+   * Maximum number of output lines allowed before halting execution.
+   */
   private final int maxOutputLines;
 
   /**

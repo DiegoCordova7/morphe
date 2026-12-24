@@ -17,9 +17,14 @@ import java.util.Map;
  */
 public final class Scope {
 
+  /** The kind or type of this lexical scope. */
   private final ScopeKind kind;
+
+  /** The parent lexical scope, or {@code null} if this is the root/global scope. */
   private final Scope parent;
-  private final Map<String, Symbol> symbols = new HashMap<>();
+
+  /** The collection of symbols declared within this scope, mapped by their name. */
+  private final Map<String, Symbol> symbols;
 
   /**
    * Creates a scope with the specified kind and parent.
@@ -34,6 +39,7 @@ public final class Scope {
     if (kind == null) throw new NullSemanticArgumentException("kind");
     this.kind = kind;
     this.parent = parent;
+    this.symbols = new HashMap<>();
   }
 
   /**

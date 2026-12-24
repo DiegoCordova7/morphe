@@ -1,61 +1,8 @@
 plugins {
     id 'java-library'
-    id 'maven-publish'
 }
 
 dependencies {
     testImplementation platform('org.junit:junit-bom:5.10.0')
     testImplementation 'org.junit.jupiter:junit-jupiter'
-}
-
-publishing {
-    publications {
-        maven(MavenPublication) {
-            from components.java
-
-            pom {
-                name = 'Morphe Lexer'
-                description = 'Lexical analysis component for the Morphe programming language.'
-                url = 'https://github.com/DiegoCordova7/morphe'
-
-                licenses {
-                    license {
-                        name = 'Apache License, Version 2.0'
-                        url = 'https://www.apache.org/licenses/LICENSE-2.0'
-                        distribution = 'repo'
-                    }
-                }
-
-                scm {
-                    connection = 'scm:git:git://github.com/DiegoCordova7/morphe.git'
-                    developerConnection = 'scm:git:ssh://github.com/DiegoCordova7/morphe.git'
-                    url = 'https://github.com/DiegoCordova7/morphe'
-                }
-
-                developers {
-                    developer {
-                        id = 'DiegoCordova'
-                        name = 'DiegoCordova'
-                        email = 'diegocordovaprogramacion@gmail.com'
-                    }
-                }
-            }
-        }
-    }
-
-    repositories {
-        def useGitHubPackages = providers.gradleProperty('githubPackages')
-                .map { it.toBoolean() }
-                .getOrElse(false)
-        if (useGitHubPackages) {
-            maven {
-                name = 'GitHubPackages'
-                url = uri('https://maven.pkg.github.com/DiegoCordova7/morphe')
-                credentials {
-                    username = findProperty('gpr.user') ?: System.getenv('GITHUB_ACTOR')
-                    password = findProperty('gpr.key') ?: System.getenv('GITHUB_TOKEN')
-                }
-            }
-        }
-    }
 }

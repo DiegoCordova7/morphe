@@ -11,24 +11,24 @@ import dev.morphe.vm.operations.ScopeOperations;
  * Executes scope-related bytecode instructions.
  *
  * <p>
- * This executor maps {@link ScopeOpCode scope opcodes} to their
- * corresponding scope operations. The actual scope management,
- * variable resolution, memory interaction, and closure capture
- * interaction are delegated to {@link ScopeOperations}.
+ *  This executor maps {@link ScopeOpCode scope opcodes} to their
+ *  corresponding scope operations. The actual scope management,
+ *  variable resolution, memory interaction, and closure capture
+ *  interaction are delegated to {@link ScopeOperations}.
  * </p>
  *
  * <p>
- * Supported operations include:
+ *  Supported operations include:
  * </p>
  *
  * <ul>
- *   <li>{@code DECLARE} – declares a variable slot in the current scope.</li>
- *   <li>{@code LOAD} – loads the value associated with a variable slot onto the operand stack.</li>
- *   <li>{@code STORE} – stores the top stack value into the variable slot.</li>
- *   <li>{@code LOAD_CAPTURE} – loads a captured value onto the operand stack.</li>
- *   <li>{@code STORE_CAPTURE} – stores the top stack value into a captured variable.</li>
- *   <li>{@code ENTER_SCOPE} – creates and enters a new nested runtime scope.</li>
- *   <li>{@code EXIT_SCOPE} – exits the current runtime scope.</li>
+ *    <li>{@code DECLARE} – declares a variable slot in the current scope.</li>
+ *    <li>{@code LOAD} – loads the value associated with a variable slot onto the operand stack.</li>
+ *    <li>{@code STORE} – stores the top stack value into the variable slot.</li>
+ *    <li>{@code LOAD_CAPTURE} – loads a captured value onto the operand stack.</li>
+ *    <li>{@code STORE_CAPTURE} – stores the top stack value into a captured variable.</li>
+ *    <li>{@code ENTER_SCOPE} – creates and enters a new nested runtime scope.</li>
+ *    <li>{@code EXIT_SCOPE} – exits the current runtime scope.</li>
  * </ul>
  */
 public final class ScopeExecutor implements IExecutor<ScopeOpCode> {
@@ -53,35 +53,74 @@ public final class ScopeExecutor implements IExecutor<ScopeOpCode> {
     }
   }
 
+  /**
+   * Executes a variable declaration instruction.
+   *
+   * @param vm the virtual machine executing the instruction
+   * @param instruction the declaration instruction containing the slot operand
+   */
   private void declare(VirtualMachine vm, Instruction<ScopeOpCode> instruction) {
     ExecutionContext context = vm.context();
     ScopeOperations.declare(context.allocator(), context.scope(), instruction.operand(0));
   }
 
+  /**
+   * Executes a variable load instruction.
+   *
+   * @param vm the virtual machine executing the instruction
+   * @param instruction the load instruction containing the slot operand
+   */
   private void load(VirtualMachine vm, Instruction<ScopeOpCode> instruction) {
     ExecutionContext context = vm.context();
     ScopeOperations.load(context.stack(), context.memory(), context.scope(), instruction.operand(0));
   }
 
+  /**
+   * Executes a variable store instruction.
+   *
+   * @param vm the virtual machine executing the instruction
+   * @param instruction the store instruction containing the slot operand
+   */
   private void store(VirtualMachine vm, Instruction<ScopeOpCode> instruction) {
     ExecutionContext context = vm.context();
     ScopeOperations.store(context.stack(), context.memory(), context.scope(), instruction.operand(0));
   }
 
+  /**
+   * Executes a captured variable load instruction.
+   *
+   * @param vm the virtual machine executing the instruction
+   * @param instruction the load capture instruction containing the capture index operand
+   */
   private void loadCapture(VirtualMachine vm, Instruction<ScopeOpCode> instruction) {
     ScopeOperations.loadCapture(vm.context().stack(), vm.context().currentFrame().environment(), instruction.operand(0));
   }
 
+  /**
+   * Executes a captured variable store instruction.
+   *
+   * @param vm the virtual machine executing the instruction
+   * @param instruction the store capture instruction containing the capture index operand
+   */
   private void storeCapture(VirtualMachine vm, Instruction<ScopeOpCode> instruction) {
     ScopeOperations.storeCapture(vm.context().stack(), vm.context().currentFrame().environment(), instruction.operand(0));
   }
 
+  /**
+   * Executes an instruction to enter a new nested runtime scope.
+   *
+   * @param vm the virtual machine executing the instruction
+   */
   private void enterScope(VirtualMachine vm) {
     ScopeOperations.enterScope(vm.context());
   }
 
+  /**
+   * Executes an instruction to exit the current runtime scope.
+   *
+   * @param vm the virtual machine executing the instruction
+   */
   private void exitScope(VirtualMachine vm) {
     ScopeOperations.exitScope(vm.context());
   }
-
 }

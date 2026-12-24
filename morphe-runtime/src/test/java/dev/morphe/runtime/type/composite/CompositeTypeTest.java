@@ -158,4 +158,57 @@ class CompositeTypeTest {
     assertEquals(1, type.fields().size());
     assertFalse(type.hasField("age"));
   }
+
+  @Test
+  void storesTraits() {
+    TraitType namedTrait = new TraitType("Named", List.of(new FieldType("name", StringType.INSTANCE)));
+    CompositeType type = new CompositeType("User", List.of(new FieldType("name", StringType.INSTANCE), new FieldType("age", IntegerType.INSTANCE)), List.of(namedTrait));
+
+    assertEquals(1, type.traits().size());
+    assertEquals(namedTrait, type.traits().get(0));
+  }
+
+  @Test
+  void satisfiesCompatibleTrait() {
+    TraitType namedTrait = new TraitType("Named", List.of(new FieldType("name", StringType.INSTANCE)));
+    CompositeType type = userType();
+
+    assertTrue(type.satisfies(namedTrait));
+  }
+
+  @Test
+  void doesNotSatisfyTraitWithMissingField() {
+    TraitType workerTrait = new TraitType("Worker", List.of(new FieldType("salary", IntegerType.INSTANCE)));
+    CompositeType type = userType();
+    assertFalse(type.satisfies(workerTrait));
+  }
+
+  @Test
+  void doesNotSatisfyTraitWithIncompatibleFieldType() {
+    TraitType invalidTrait = new TraitType("InvalidNamed", List.of(new FieldType("name", IntegerType.INSTANCE)));
+    CompositeType type = userType();
+    assertFalse(type.satisfies(invalidTrait));
+  }
+
+  @Test
+  void rejectsNullTraitWhenCheckingSatisfaction() {
+    CompositeType type = userType();
+    assertThrows(NullArgumentException.class, () -> type.satisfies(null));
+  }
+
+  @Test
+  void rejectsNullTraitsList() {
+    assertThrows(
+        NullArgumentException.class,
+        () -> new CompositeType("User", List.of(new FieldType("name", StringType.INSTANCE)), null)
+    );
+  }
+
+  @Test
+  void rejectsNullTraitInList() {
+    assertThrows(
+        NullArgumentException.class,
+        () -> new CompositeType("User", List.of(new FieldType("name", StringType.INSTANCE)), new ArrayList<>(Arrays.asList((TraitType) null)))
+    );
+  }
 }

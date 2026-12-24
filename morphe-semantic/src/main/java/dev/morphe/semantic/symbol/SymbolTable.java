@@ -18,6 +18,7 @@ import dev.morphe.semantic.scope.ScopeKind;
  */
 public final class SymbolTable {
 
+  /** The currently active lexical scope. */
   private Scope current;
 
   /**

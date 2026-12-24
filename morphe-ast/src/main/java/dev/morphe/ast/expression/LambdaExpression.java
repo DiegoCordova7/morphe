@@ -21,7 +21,7 @@ import java.util.Objects;
  * <p>For example:</p>
  *
  * <pre>{@code
- * (Integer a, Integer b) -> a + b
+ * (a : Integer, b : Integer) -> a + b
  * }</pre>
  *
  * <p>represents a function accepting two integers and producing an
@@ -29,8 +29,19 @@ import java.util.Objects;
  */
 public final class LambdaExpression implements IExpression {
 
+  /**
+   * The source range corresponding to this lambda expression in the source code.
+   */
   private final SourceRange range;
+
+  /**
+   * The immutable list of parameters accepted by this lambda expression.
+   */
   private final List<Parameter> parameters;
+
+  /**
+   * The expression representing the body of this lambda expression.
+   */
   private final IExpression body;
 
   /**

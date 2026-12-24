@@ -1,11 +1,15 @@
 package dev.morphe.semantic.visitors.expression;
 
 import dev.morphe.ast.expression.BinaryExpression;
+import dev.morphe.ast.expression.VariableExpression;
 import dev.morphe.ast.operator.BinaryOperator;
 import dev.morphe.ast.type.IASTType;
+import dev.morphe.ast.type.NamedType;
 import dev.morphe.ast.type.PrimitiveType;
 import dev.morphe.semantic.exception.argument.NullSemanticArgumentException;
 import dev.morphe.semantic.exception.expression.InvalidBinaryOperandException;
+import dev.morphe.semantic.exception.expression.UndefinedTypeException;
+import dev.morphe.semantic.symbol.Symbol;
 import dev.morphe.semantic.type.BinaryOperationResolver;
 import dev.morphe.semantic.visitors.SemanticExpressionVisitor;
 import dev.morphe.semantic.visitors.context.SemanticContext;
@@ -43,7 +47,10 @@ import dev.morphe.semantic.visitors.context.SemanticContext;
  */
 public final class BinaryExpressionAnalyzer {
 
+  /** The expression visitor used to analyze left and right operands. */
   private final SemanticExpressionVisitor visitor;
+
+  /** The resolver responsible for verifying operator compatibility and computing result types. */
   private final BinaryOperationResolver operationResolver = new BinaryOperationResolver();
 
   /**
@@ -75,7 +82,15 @@ public final class BinaryExpressionAnalyzer {
     if (expression == null) throw new NullSemanticArgumentException("expression");
     if (context == null) throw new NullSemanticArgumentException("context");
     IASTType leftType = expression.left().accept(visitor, context).type();
-    IASTType rightType = expression.right().accept(visitor, context).type();
+    IASTType rightType;
+    if (expression.operator() == BinaryOperator.IS) {
+      if (expression.right() instanceof VariableExpression varExpr) {
+        Symbol symbol = context.symbols().resolve(varExpr.name());
+        if (symbol == null) throw new UndefinedTypeException(varExpr.name());
+        context.symbol(expression.right(), symbol);
+        rightType = symbol.type();
+      } else rightType = expression.right().accept(visitor, context).type();
+    } else rightType = expression.right().accept(visitor, context).type();
     return operationResolver.resolve(expression.operator(), leftType, rightType, context.checker());
   }
 

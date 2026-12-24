@@ -39,9 +39,24 @@ import dev.morphe.ast.visitor.IStatementVisitor;
  */
 public final class AssignmentStatement implements IStatement {
 
+  /**
+   * The source range corresponding to this assignment statement in the source code.
+   */
   private final SourceRange range;
+
+  /**
+   * The expression evaluating to the target being assigned to.
+   */
   private final IExpression target;
+
+  /**
+   * The assignment operator used in this statement.
+   */
   private final AssignmentOperator operator;
+
+  /**
+   * The expression evaluating to the value assigned to the target.
+   */
   private final IExpression value;
 
   /**

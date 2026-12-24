@@ -29,7 +29,7 @@ class LambdaExpressionParserTest extends AParserTest {
     LambdaExpression lambda = assertInstanceOf(
         LambdaExpression.class,
         new LambdaExpressionParser(
-            cursor("(Integer x) -> x")
+            cursor("(x : Integer) -> x")
         ).parse()
     );
     assertEquals(1, lambda.parameters().size());
@@ -45,7 +45,7 @@ class LambdaExpressionParserTest extends AParserTest {
     LambdaExpression lambda = assertInstanceOf(
         LambdaExpression.class,
         new LambdaExpressionParser(
-            cursor("(Integer a, Integer b) -> a + b")
+            cursor("(a : Integer, b : Integer) -> a + b")
         ).parse()
     );
     assertEquals(2, lambda.parameters().size());
@@ -61,7 +61,7 @@ class LambdaExpressionParserTest extends AParserTest {
     LambdaExpression lambda = assertInstanceOf(
         LambdaExpression.class,
         new LambdaExpressionParser(
-            cursor("(Person person) -> person.name")
+            cursor("(person : Person) -> person.name")
         ).parse()
     );
     assertEquals(1, lambda.parameters().size());
@@ -80,7 +80,7 @@ class LambdaExpressionParserTest extends AParserTest {
     LambdaExpression lambda = assertInstanceOf(
         LambdaExpression.class,
         new LambdaExpressionParser(
-            cursor("(Integer[] values) -> values")
+            cursor("(values : Integer[]) -> values")
         ).parse()
     );
     assertEquals(1, lambda.parameters().size());

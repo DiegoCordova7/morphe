@@ -1,18 +1,3 @@
-/*
- * Copyright 2026 DiegoCordova
- *
- * Licensed under the Apache License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
- *
- *     https://www.apache.org/licenses/LICENSE-2.0
- *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
- * limitations under the License.
- */
 package dev.morphe.bytecode.builder;
 
 import dev.morphe.bytecode.exception.argument.InvalidArgumentException;
@@ -42,7 +27,15 @@ import java.util.Map;
  */
 final class AttemptRegionRegistry {
 
+  /**
+   * Map tracking attempt regions that are currently reserved but not yet completed,
+   * indexed by their reserved region identifier.
+   */
   private final Map<Integer, PendingAttemptRegion> pendingRegions = new HashMap<>();
+
+  /**
+   * List storing all completed attempt regions in their respective order.
+   */
   private final List<AttemptRegion> regions = new ArrayList<>();
 
   /**
@@ -121,7 +114,6 @@ final class AttemptRegionRegistry {
         throw new InvalidArgumentException("entryPoint", "Error handler entry point label was never marked");
       handlers.add(new ErrorHandler(handler.errorKind(), handler.entryPoint().position()));
     }
-
     AttemptRegion region = new AttemptRegion(
         pending.start().position(), pending.end().position(), pending.fallback().position(), handlers
     );

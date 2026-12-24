@@ -13,8 +13,19 @@ import dev.morphe.compiler.visitors.CompilerDispatch;
 
 import java.util.List;
 
+/**
+ * Compiles error handling attempt expressions into bytecode instructions,
+ * managing try-catch-like attempt regions, error handlers, and fallback blocks.
+ */
 public final class AttemptExpressionCompiler {
 
+  /**
+   * Compiles the specified attempt expression within the given function context.
+   *
+   * @param expression the attempt expression to compile
+   * @param context the function compilation context
+   * @return {@code null} upon successful compilation
+   */
   public Void compile(AttemptExpression expression, CompilerFunctionContext context) {
     CompilerDispatch dispatch = context.compiler().dispatch();
     BytecodeBuilder builder = context.compiler().builder();
@@ -42,12 +53,16 @@ public final class AttemptExpressionCompiler {
     return null;
   }
 
-
+  /**
+   * Compiles the main result block of an attempt expression, treating the final expression statement
+   * as a value-producing expression if applicable.
+   *
+   * @param block the block statement containing the statements to compile
+   * @param context the function compilation context
+   */
   private void compileResultBlock(BlockStatement block, CompilerFunctionContext context) {
     List<IStatement> statements = block.statements();
-    for (int i = 0; i < statements.size() - 1; i++) {
-      statements.get(i).accept(context.compiler().dispatch().statements(), context);
-    }
+    statements.forEach(statement -> statement.accept(context.compiler().dispatch().statements(), context));
     IStatement last = statements.get(statements.size() - 1);
     if (last instanceof ExpressionStatement expressionStatement) {
       expressionStatement.expression().accept(context.compiler().dispatch().expressions(), context);
@@ -56,6 +71,12 @@ public final class AttemptExpressionCompiler {
     last.accept(context.compiler().dispatch().statements(), context);
   }
 
+  /**
+   * Resolves the bytecode error kind corresponding to the given error handler.
+   *
+   * @param handler the error handler containing the AST error type
+   * @return the corresponding bytecode error kind
+   */
   private BytecodeErrorKind resolveErrorKind(AttemptExpression.ErrorHandler handler) {
     return switch (handler.errorType().errorKind()) {
       case DIVISION_BY_ZERO -> BytecodeErrorKind.DIVISION_BY_ZERO;

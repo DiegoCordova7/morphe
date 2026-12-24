@@ -5,12 +5,10 @@ import dev.morphe.bytecode.instructions.Instruction;
 import dev.morphe.bytecode.instructions.opcodes.CompositeOpCode;
 import dev.morphe.bytecode.program.BytecodeProgram;
 import dev.morphe.bytecode.program.FunctionDefinition;
-import dev.morphe.bytecode.type.CompositeBytecodeType;
+import dev.morphe.bytecode.type.*;
 import dev.morphe.bytecode.type.CompositeBytecodeType.CompositeBytecodeField;
-import dev.morphe.bytecode.type.FunctionBytecodeType;
-import dev.morphe.bytecode.type.IBytecodeType;
-import dev.morphe.bytecode.type.PrimitiveBytecodeType;
 import dev.morphe.runtime.value.IValue;
+import dev.morphe.runtime.value.primitive.BooleanValue;
 import dev.morphe.runtime.value.primitive.numeric.IntegerValue;
 import dev.morphe.runtime.value.reference.ReferenceValue;
 import dev.morphe.vm.VirtualMachine;
@@ -39,8 +37,7 @@ class CompositeExecutorTest {
 
   private static CompositeBytecodeType compositeType() {
     return new CompositeBytecodeType(
-        "Person",
-        List.of(
+        "Person", List.of(
             new CompositeBytecodeField("age", PrimitiveBytecodeType.INTEGER),
             new CompositeBytecodeField("score", PrimitiveBytecodeType.INTEGER)
         )
@@ -119,5 +116,57 @@ class CompositeExecutorTest {
         ExpectedReferenceValueException.class,
         () -> execute(vm, program(compositeType()), CompositeOpCode.SET_FIELD, 0)
     );
+  }
+
+  @Test
+  void structMatchShouldPushTrueForCompatibleComposites() {
+    VirtualMachine vm = new VirtualMachine(output -> {});
+    CompositeBytecodeType typeA = new CompositeBytecodeType(
+        "A", List.of(new CompositeBytecodeField("age", PrimitiveBytecodeType.INTEGER),
+        new CompositeBytecodeField("score", PrimitiveBytecodeType.INTEGER))
+    );
+    CompositeBytecodeType typeB = new CompositeBytecodeType(
+        "B", List.of(new CompositeBytecodeField("age", PrimitiveBytecodeType.INTEGER),
+        new CompositeBytecodeField("score", PrimitiveBytecodeType.INTEGER))
+    );
+    vm.context().stack().push(new IntegerValue(10));
+    vm.context().stack().push(new IntegerValue(20));
+    execute(vm, program(typeA), CompositeOpCode.COMPOSITE_NEW, 0);
+    assertInstanceOf(ReferenceValue.class, vm.context().stack().peek());
+    vm.context().stack().push(new IntegerValue(10));
+    vm.context().stack().push(new IntegerValue(20));
+    execute(vm, program(typeB), CompositeOpCode.COMPOSITE_NEW, 0);
+    assertInstanceOf(ReferenceValue.class, vm.context().stack().peek());
+    execute(vm, program(typeA, typeB), CompositeOpCode.STRUCT_MATCH);
+    assertEquals(BooleanValue.TRUE, vm.context().stack().pop());
+    assertTrue(vm.context().stack().isEmpty());
+  }
+
+  @Test
+  void traitSatisfiesShouldPushTrueWhenCompositeSatisfiesTrait() {
+    VirtualMachine vm = new VirtualMachine(output -> {});
+    CompositeBytecodeType compositeType = compositeType();
+    TraitBytecodeType traitType = new TraitBytecodeType(
+        "Aged", List.of(new TraitBytecodeType.TraitBytecodeField("age", PrimitiveBytecodeType.INTEGER))
+    );
+    ReferenceValue reference = newComposite(vm);
+    vm.context().stack().push(reference);
+    execute(vm, program(compositeType, traitType), CompositeOpCode.TRAIT_SATISFIES, 1);
+    assertEquals(BooleanValue.TRUE, vm.context().stack().pop());
+    assertTrue(vm.context().stack().isEmpty());
+  }
+
+  @Test
+  void traitSatisfiesShouldPushFalseWhenCompositeDoesNotSatisfyTrait() {
+    VirtualMachine vm = new VirtualMachine(output -> {});
+    CompositeBytecodeType compositeType = compositeType();
+    TraitBytecodeType traitType = new TraitBytecodeType(
+        "MissingField", List.of(new TraitBytecodeType.TraitBytecodeField("nonexistent", PrimitiveBytecodeType.INTEGER))
+    );
+    ReferenceValue reference = newComposite(vm);
+    vm.context().stack().push(reference);
+    execute(vm, program(compositeType, traitType), CompositeOpCode.TRAIT_SATISFIES, 1);
+    assertEquals(BooleanValue.FALSE, vm.context().stack().pop());
+    assertTrue(vm.context().stack().isEmpty());
   }
 }

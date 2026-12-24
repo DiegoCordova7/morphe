@@ -6,31 +6,46 @@ import dev.morphe.lexer.exception.argument.*;
  * Maintains the current position while traversing Morphe source code.
  *
  * <p>
- * A cursor tracks both the absolute character offset and the corresponding
- * one-based line and column coordinates. It provides the primitive operations
- * required by the lexer to inspect and advance through the source without
- * exposing the source traversal state directly.
+ *  A cursor tracks both the absolute character offset and the corresponding
+ *  one-based line and column coordinates. It provides the primitive operations
+ *  required by the lexer to inspect and advance through the source without
+ *  exposing the source traversal state directly.
  * </p>
  *
  * <p>
- * The cursor is mutable and represents a single traversal position within
- * one source string. It does not perform lexical analysis or determine token
- * boundaries.
+ *  The cursor is mutable and represents a single traversal position within
+ *  one source string. It does not perform lexical analysis or determine token
+ *  boundaries.
  * </p>
  */
 public final class LexerCursor {
 
+  /**
+   * The underlying source text being traversed.
+   */
   private final String source;
+
+  /**
+   * The current zero-based character offset within the source.
+   */
   private int offset;
+
+  /**
+   * The current one-based line number.
+   */
   private int line;
+
+  /**
+   * The current one-based column number.
+   */
   private int column;
 
   /**
    * Creates a cursor positioned at the beginning of the given source.
    *
    * <p>
-   * Source positions are one-based for line and column while the character
-   * offset is zero-based.
+   *    Source positions are one-based for line and column while the character
+   *    offset is zero-based.
    * </p>
    *
    * @param source the source text to traverse
@@ -50,7 +65,7 @@ public final class LexerCursor {
    *
    * @param value the text to look for
    * @return {@code true} if the source starts with {@code value} at the
-   *     current cursor position; {@code false} otherwise
+   *         current cursor position; {@code false} otherwise
    * @throws NullArgumentException if {@code value} is {@code null}
    */
   public boolean startsWith(String value) {
@@ -62,8 +77,8 @@ public final class LexerCursor {
    * Returns a substring of the underlying source.
    *
    * <p>
-   * The indices use the same zero-based offset convention as
-   * {@link String#substring(int, int)}.
+   *    The indices use the same zero-based offset convention as
+   *    {@link String#substring(int, int)}.
    * </p>
    *
    * @param start the inclusive starting offset
@@ -98,9 +113,9 @@ public final class LexerCursor {
    * Advances the cursor by one character.
    *
    * <p>
-   * Line and column information is updated according to the consumed
-   * character. A newline advances the line and resets the column to one;
-   * every other character increments the column.
+   *    Line and column information is updated according to the consumed
+   *    character. A newline advances the line and resets the column to one;
+   *    every other character increments the column.
    * </p>
    *
    * @throws StringIndexOutOfBoundsException if the cursor is at the end of the source
@@ -128,7 +143,7 @@ public final class LexerCursor {
    * Advances the cursor past all consecutive whitespace characters.
    *
    * <p>
-   * Whitespace is determined using {@link Character#isWhitespace(char)}.
+   *    Whitespace is determined using {@link Character#isWhitespace(char)}.
    * </p>
    */
   public void skipWhitespace() {
@@ -142,13 +157,13 @@ public final class LexerCursor {
    * Advances the cursor by the specified number of characters.
    *
    * <p>
-   * This operation delegates to {@link #advance()} for each character so
-   * that line and column information remains consistent across newlines.
+   *    This operation delegates to {@link #advance()} for each character so
+   *    that line and column information remains consistent across newlines.
    * </p>
    *
    * @param count the number of characters to consume
    * @throws InvalidArgumentException if {@code count} is negative or exceeds
-   *     the number of remaining source characters
+   *         the number of remaining source characters
    */
   public void advance(int count) {
     if (count < 0) throw new InvalidArgumentException("count", "must not be negative");
@@ -161,8 +176,8 @@ public final class LexerCursor {
    * position.
    *
    * <p>
-   * This method is package-private because it is an implementation detail
-   * used by lexer components rather than part of the cursor's public API.
+   *    This method is package-private because it is an implementation detail
+   *    used by lexer components rather than part of the cursor's public API.
    * </p>
    *
    * @return the number of unconsumed source characters

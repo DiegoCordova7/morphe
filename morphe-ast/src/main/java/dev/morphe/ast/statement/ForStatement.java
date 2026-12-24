@@ -30,10 +30,29 @@ import dev.morphe.ast.visitor.IStatementVisitor;
  */
 public final class ForStatement implements IStatement {
 
+  /**
+   * The source range corresponding to this for statement in the source code.
+   */
   private final SourceRange range;
+
+  /**
+   * The initialization statement executed before entering the loop.
+   */
   private final IStatement initialization;
+
+  /**
+   * The boolean expression evaluated before each iteration to determine if the loop continues.
+   */
   private final IExpression condition;
+
+  /**
+   * The update statement executed at the end of each iteration.
+   */
   private final IStatement update;
+
+  /**
+   * The block statement executed during each iteration of the loop.
+   */
   private final BlockStatement body;
 
   /**

@@ -8,13 +8,23 @@ import dev.morphe.bytecode.instructions.opcodes.ScopeOpCode;
 import dev.morphe.compiler.context.CompilerPatternContext;
 import dev.morphe.semantic.symbol.Symbol;
 
-public final class VariablePatternCompiler implements IPatternCompiler<VariablePattern> {
+/**
+ * Compiles variable matching patterns into bytecode instructions,
+ * loading subjects and variable slots, comparing equality,
+ * and managing conditional branching to matched or failed labels.
+ */
+public final class VariablePatternCompiler {
 
-  @Override
+  /**
+   * Compiles the specified variable pattern within the given pattern compilation context.
+   *
+   * @param pattern the variable pattern to compile
+   * @param context the pattern compilation context
+   * @return {@code null} upon successful compilation
+   */
   public Void compile(VariablePattern pattern, CompilerPatternContext context) {
     BytecodeBuilder builder = context.function().compiler().builder();
     Symbol symbol = context.function().compiler().semantic().symbol(pattern);
-    if (symbol == null) throw new IllegalStateException("Variable pattern has no semantic symbol: " + pattern.name());
     int slot = context.slot(symbol);
     builder.emit(ScopeOpCode.LOAD, context.subjectSlot());
     builder.emit(ScopeOpCode.LOAD, slot);

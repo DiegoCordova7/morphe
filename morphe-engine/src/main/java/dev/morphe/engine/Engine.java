@@ -1,14 +1,20 @@
 package dev.morphe.engine;
 
 import dev.morphe.ast.CompilationUnit;
+import dev.morphe.bytecode.exception.BytecodeException;
 import dev.morphe.bytecode.program.BytecodeProgram;
 import dev.morphe.compiler.Compiler;
+import dev.morphe.compiler.exception.CompilerException;
+import dev.morphe.engine.exception.NoCompiledProgramException;
+import dev.morphe.engine.exception.NullCodeException;
+import dev.morphe.engine.exception.NullOutputHandlerException;
 import dev.morphe.engine.listener.ICompilationListener;
 import dev.morphe.lexer.Lexer;
 import dev.morphe.lexer.exception.LexerException;
 import dev.morphe.lexer.token.Token;
 import dev.morphe.parser.Parser;
 import dev.morphe.parser.exception.ParserException;
+import dev.morphe.runtime.exception.MorpheRuntimeException;
 import dev.morphe.semantic.SemanticAnalysis;
 import dev.morphe.semantic.exception.SemanticException;
 import dev.morphe.semantic.visitors.context.SemanticContext;
@@ -22,10 +28,9 @@ import java.util.List;
  * Provides the high-level entry point for compiling and executing
  * Morphe source code.
  *
- * <p>The engine coordinates the complete Morphe pipeline:
- *
+ * <p>The engine coordinates the complete Morphe pipeline:</p>
  * <pre>
- * Source
+ *   Source
  *   → Lexer
  *   → Parser
  *   → Semantic Analysis
@@ -33,21 +38,39 @@ import java.util.List;
  *   → Bytecode
  *   → Virtual Machine
  * </pre>
- *
  * <p>The engine does not implement lexical, syntactic, semantic,
  * compilation, or execution rules itself. It only coordinates the
- * corresponding components.
+ * corresponding components.</p>
  */
 public final class Engine {
 
+  /**
+   * The global compilation listener used to monitor compilation events.
+   */
   private static ICompilationListener compilationListener;
 
+  /**
+   * Sets the global compilation listener used to monitor compilation events.
+   *
+   * @param listener the compilation listener to set
+   */
   public static void setCompilationListener(ICompilationListener listener) {
     compilationListener = listener;
   }
 
+  /**
+   * The Morphe source code to process.
+   */
   private final String code;
+
+  /**
+   * The compiled bytecode program, or {@code null} if compilation has not occurred or failed.
+   */
   private BytecodeProgram program;
+
+  /**
+   * The virtual machine instance used for program execution.
+   */
   private final VirtualMachine vm;
 
   /**
@@ -55,10 +78,12 @@ public final class Engine {
    *
    * @param code the source code to process
    * @param outputHandler the handler used to produce execution output
+   * @throws NullCodeException if {@code code} is {@code null}
+   * @throws NullOutputHandlerException if {@code outputHandler} is {@code null}
    */
   public Engine(String code, IOutputHandler outputHandler) {
-    if (code == null) throw new IllegalArgumentException("code cannot be null");
-    if (outputHandler == null) throw new IllegalArgumentException("outputHandler cannot be null");
+    if (code == null) throw new NullCodeException();
+    if (outputHandler == null) throw new NullOutputHandlerException();
     this.code = code;
     this.vm = new VirtualMachine(new VMIOAdapter(outputHandler));
   }
@@ -89,20 +114,32 @@ public final class Engine {
       return EngineResult.error(EnginePhase.PARSING, exception);
     } catch (SemanticException exception) {
       return EngineResult.error(EnginePhase.SEMANTIC_ANALYSIS, exception);
+    } catch (CompilerException | BytecodeException exception) {
+      return EngineResult.error(EnginePhase.COMPILATION, exception);
     }
   }
 
+  /**
+   * Executes the compiled bytecode program.
+   *
+   * @return the result of the execution
+   */
   public EngineResult<Void> execute() {
-    if (program == null)
-      return EngineResult.error(EnginePhase.EXECUTION, new IllegalStateException("No compiled program available"));
+    if (program == null) return EngineResult.error(EnginePhase.EXECUTION, new NoCompiledProgramException());
     try {
       vm.execute(program);
       return EngineResult.success(null);
-    } catch (VMException exception) {
+    } catch (VMException | MorpheRuntimeException exception) {
       return EngineResult.error(EnginePhase.EXECUTION, exception);
     }
   }
 
+  /**
+   * Provides external input to the virtual machine during execution.
+   *
+   * @param input the input string to provide
+   * @return the result of providing input
+   */
   public EngineResult<Void> provideInput(String input) {
     try {
       vm.provideInput(input);
@@ -112,6 +149,11 @@ public final class Engine {
     }
   }
 
+  /**
+   * Returns the current execution state of the virtual machine.
+   *
+   * @return the virtual machine execution state
+   */
   public VMExecutionState state() {
     return vm.state();
   }

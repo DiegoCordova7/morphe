@@ -15,7 +15,14 @@ import java.util.Objects;
  */
 public final class CompilationUnit implements IASTNode {
 
+  /**
+   * The immutable list of top-level declarations contained within this compilation unit.
+   */
   private final List<IDeclaration> declarations;
+
+  /**
+   * The source range corresponding to this compilation unit in the source code.
+   */
   private final SourceRange range;
 
   /**

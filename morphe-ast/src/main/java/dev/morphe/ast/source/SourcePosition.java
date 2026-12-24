@@ -19,6 +19,9 @@ public record SourcePosition(int offset, int line, int column) {
   /**
    * Creates a source position.
    *
+   * @param offset the absolute character offset
+   * @param line the line number (1-based)
+   * @param column the column number (1-based)
    * @throws InvalidArgumentException if {@code offset} is negative,
    * {@code line} is less than one, or {@code column} is less than one
    */

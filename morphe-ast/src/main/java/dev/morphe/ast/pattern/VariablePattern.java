@@ -24,7 +24,14 @@ import dev.morphe.ast.visitor.IPatternVisitor;
  */
 public final class VariablePattern implements IPattern {
 
+  /**
+   * The source range corresponding to this variable pattern in the source code.
+   */
   private final SourceRange range;
+
+  /**
+   * The name of the variable bound by this pattern.
+   */
   private final String name;
 
   /**

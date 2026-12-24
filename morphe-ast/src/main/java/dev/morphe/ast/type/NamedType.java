@@ -21,7 +21,14 @@ import java.util.Objects;
  */
 public final class NamedType implements IASTType {
 
+  /**
+   * The name identifier of this type.
+   */
   private final String name;
+
+  /**
+   * A flag indicating whether this named type is immutable.
+   */
   private final boolean immutable;
 
   /**

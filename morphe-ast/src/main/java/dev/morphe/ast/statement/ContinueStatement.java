@@ -16,6 +16,9 @@ import dev.morphe.ast.visitor.IStatementVisitor;
  */
 public final class ContinueStatement implements IStatement {
 
+  /**
+   * The source range corresponding to this continue statement in the source code.
+   */
   private final SourceRange range;
 
   /**

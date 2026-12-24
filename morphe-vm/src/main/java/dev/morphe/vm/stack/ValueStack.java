@@ -46,12 +46,22 @@ public final class ValueStack {
    * </p>
    */
   public record Snapshot(List<IValue> values) {
+
+    /**
+     * Creates an immutable snapshot of the value stack state, validating and copying the values list.
+     *
+     * @param values the values stored in the stack in top-to-bottom order
+     * @throws NullArgumentException if {@code values} is {@code null}
+     */
     public Snapshot {
       if (values == null) throw new NullArgumentException("values");
       values = List.copyOf(values);
     }
   }
 
+  /**
+   * Underlying double-ended queue holding the runtime values on the stack in LIFO order.
+   */
   private final Deque<IValue> values = new ArrayDeque<>();
 
   /**

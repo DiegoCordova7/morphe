@@ -8,19 +8,40 @@ import dev.morphe.bytecode.instructions.opcodes.ControlOpCode;
 import dev.morphe.bytecode.instructions.opcodes.ScopeOpCode;
 import dev.morphe.compiler.context.CompilerFunctionContext;
 import dev.morphe.compiler.context.CompilerPatternContext;
+import dev.morphe.compiler.exception.visitor.NullExpressionVisitorException;
 import dev.morphe.compiler.visitors.CompilerDispatch;
 import dev.morphe.compiler.visitors.CompilerExpressionVisitor;
 import dev.morphe.compiler.visitors.CompilerPatternVisitor;
 
+/**
+ * Compiles pattern matching expressions into bytecode instructions,
+ * evaluating subject values, executing pattern cases, and managing conditional jumps.
+ */
 public final class MatchExpressionCompiler {
 
+  /**
+   * The expression visitor used to compile subject and result expressions.
+   */
   private final CompilerExpressionVisitor expressionVisitor;
 
+  /**
+   * Creates a new match expression compiler with the specified expression visitor.
+   *
+   * @param expressionVisitor the expression visitor used to compile subject and result expressions
+   * @throws NullExpressionVisitorException if {@code expressionVisitor} is {@code null}
+   */
   public MatchExpressionCompiler(CompilerExpressionVisitor expressionVisitor) {
-    if (expressionVisitor == null) throw new IllegalArgumentException("expressionVisitor cannot be null");
+    if (expressionVisitor == null) throw new NullExpressionVisitorException();
     this.expressionVisitor = expressionVisitor;
   }
 
+  /**
+   * Compiles the specified match expression within the given function context.
+   *
+   * @param expression the match expression to compile
+   * @param context the function compilation context
+   * @return {@code null} upon successful compilation
+   */
   public Void compile(MatchExpression expression, CompilerFunctionContext context) {
     BytecodeBuilder builder = context.compiler().builder();
     CompilerDispatch dispatch = context.compiler().dispatch();

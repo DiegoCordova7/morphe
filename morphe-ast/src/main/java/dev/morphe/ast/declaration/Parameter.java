@@ -10,7 +10,14 @@ import dev.morphe.ast.type.IASTType;
  */
 public final class Parameter {
 
+  /**
+   * The name of the parameter.
+   */
   private final String name;
+
+  /**
+   * The declared type of the parameter.
+   */
   private final IASTType type;
 
   /**

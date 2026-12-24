@@ -126,4 +126,13 @@ public interface IStatementVisitor<S, C> {
    * @return the result produced by the visitor
    */
   S visit(ReturnStatement statement, C context);
+
+  /**
+   * Visits a destructuring statement.
+   *
+   * @param destructuringStatement the destructuring statement to visit
+   * @param context the visitor context
+   * @return the result of the visit operation
+   */
+  S visit(DestructuringStatement destructuringStatement, C context);
 }

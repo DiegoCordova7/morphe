@@ -19,7 +19,14 @@ import java.util.Objects;
  */
 public final class BlockStatement implements IStatement {
 
+  /**
+   * The source range corresponding to this block statement in the source code.
+   */
   private final SourceRange range;
+
+  /**
+   * The immutable list of statements contained within this block statement.
+   */
   private final List<IStatement> statements;
 
   /**

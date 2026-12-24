@@ -26,17 +26,32 @@ import java.util.Objects;
  * <p>For example:</p>
  *
  * <pre>{@code
- * Integer division = attempt {
- *   10 / x
+ * division : Integer = attempt {
+ *   10 / x;
  * } => -1
  * onError(DivisionByZero) => print("Division by zero");
  * }</pre>
  */
 public final class AttemptExpression implements IExpression {
 
+  /**
+   * The source range corresponding to this attempt expression in the source code.
+   */
   private final SourceRange range;
+
+  /**
+   * The block statement representing the protected execution body.
+   */
   private final BlockStatement body;
+
+  /**
+   * The fallback expression evaluated if an error occurs.
+   */
   private final IExpression fallback;
+
+  /**
+   * The immutable list of error handlers for this attempt expression.
+   */
   private final List<ErrorHandler> handlers;
 
   /**
@@ -125,7 +140,14 @@ public final class AttemptExpression implements IExpression {
    */
   public static final class ErrorHandler {
 
+    /**
+     * The type of error handled by this error handler.
+     */
     private final ErrorType errorType;
+
+    /**
+     * The statement executed when the specified error is caught.
+     */
     private final IStatement action;
 
     /**

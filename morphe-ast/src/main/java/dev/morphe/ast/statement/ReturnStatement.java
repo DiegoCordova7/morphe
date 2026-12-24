@@ -32,7 +32,14 @@ import dev.morphe.ast.visitor.IStatementVisitor;
  */
 public final class ReturnStatement implements IStatement {
 
+  /**
+   * The source range corresponding to this return statement in the source code.
+   */
   private final SourceRange range;
+
+  /**
+   * The expression value returned by this return statement.
+   */
   private final IExpression value;
 
   /**

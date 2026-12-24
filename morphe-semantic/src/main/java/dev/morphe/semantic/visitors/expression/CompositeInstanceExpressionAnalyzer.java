@@ -31,6 +31,7 @@ import java.util.stream.Collectors;
  */
 public final class CompositeInstanceExpressionAnalyzer {
 
+  /** The semantic expression visitor used to analyze field initializer values. */
   private final SemanticExpressionVisitor visitor;
 
   /**
@@ -74,6 +75,17 @@ public final class CompositeInstanceExpressionAnalyzer {
     return compositeType;
   }
 
+  /**
+   * Resolves the referenced type name from the symbol table and validates that
+   * it corresponds to a valid composite type definition.
+   *
+   * @param expression the composite instance expression being analyzed
+   * @param context the semantic analysis context
+   * @return the resolved composite type
+   * @throws UndefinedTypeException if the referenced type name is not found
+   * @throws InvalidCompositeInstanceException if the resolved symbol is not a type
+   *     or does not represent a composite type
+   */
   private CompositeType resolveCompositeType(CompositeInstanceExpression expression, SemanticContext context) {
     Symbol symbol = context.symbols().resolve(expression.typeName());
     if (symbol == null) throw new UndefinedTypeException(expression.typeName());
@@ -82,6 +94,18 @@ public final class CompositeInstanceExpressionAnalyzer {
     return compositeType;
   }
 
+  /**
+   * Validates all field initializers provided in the composite instance expression,
+   * ensuring fields exist, are not duplicated, and have compatible types.
+   *
+   * @param expression the composite instance expression containing the initializers
+   * @param compositeType the target composite type being instantiated
+   * @param context the semantic analysis context
+   * @throws FieldNotFoundException if an initialized field does not exist on the type
+   * @throws DuplicateFieldInitializerException if a field is initialized more than once
+   * @throws IncompatibleFieldInitializerException if an initializer value type is incompatible
+   *     with the declared field type
+   */
   private void validateInitializers(CompositeInstanceExpression expression, CompositeType compositeType,
                                     SemanticContext context) {
     Set<String> initializedFields = new HashSet<>();
@@ -95,6 +119,14 @@ public final class CompositeInstanceExpressionAnalyzer {
     }
   }
 
+  /**
+   * Locates a specific composite field by its name within a composite type.
+   *
+   * @param compositeType the composite type containing the fields
+   * @param name the name of the field to find
+   * @return the matching composite field definition
+   * @throws FieldNotFoundException if no field with the specified name exists
+   */
   private CompositeType.CompositeField findField(CompositeType compositeType, String name) {
     return compositeType.fields()
         .stream()
@@ -103,6 +135,14 @@ public final class CompositeInstanceExpressionAnalyzer {
         .orElseThrow(() -> new FieldNotFoundException(name, compositeType.name()));
   }
 
+  /**
+   * Validates that all fields declared by the composite type have corresponding
+   * initializers in the instance expression.
+   *
+   * @param expression the composite instance expression
+   * @param compositeType the target composite type
+   * @throws MissingFieldInitializerException if any declared field lacks an initializer
+   */
   private void validateMissingFields(CompositeInstanceExpression expression, CompositeType compositeType) {
     Set<String> initializedFields = expression.fields()
         .stream()

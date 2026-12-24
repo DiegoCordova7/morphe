@@ -10,13 +10,16 @@ public enum SpecialTokenKind implements ITokenKind {
    */
   EOF(null);
 
+  /**
+   * The source-level representation of the token, or {@code null} if the token has no source representation.
+   */
   private final String lexeme;
 
   /**
    * Creates a special token kind with the specified lexeme.
    *
    * @param lexeme the source-level representation of the token, or
-   *     {@code null} if the token has no source representation
+   *               {@code null} if the token has no source representation
    */
   SpecialTokenKind(String lexeme) {
     this.lexeme = lexeme;
@@ -25,8 +28,7 @@ public enum SpecialTokenKind implements ITokenKind {
   /**
    * Returns the source-level representation of this special token.
    *
-   * @return the token lexeme, or {@code null} if the token has no
-   *     source-level representation
+   * @return the token lexeme, or {@code null} if the token has no source-level representation
    */
   @Override
   public String lexeme() {

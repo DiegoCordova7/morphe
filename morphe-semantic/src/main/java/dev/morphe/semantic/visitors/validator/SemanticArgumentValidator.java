@@ -9,6 +9,9 @@ import dev.morphe.semantic.visitors.context.SemanticContext;
  */
 public final class SemanticArgumentValidator {
 
+  /**
+   * Private constructor to prevent instantiation of this utility class.
+   */
   private SemanticArgumentValidator() {}
 
   /**

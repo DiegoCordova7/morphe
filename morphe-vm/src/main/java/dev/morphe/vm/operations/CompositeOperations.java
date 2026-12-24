@@ -1,18 +1,16 @@
 package dev.morphe.vm.operations;
 
-import dev.morphe.bytecode.instructions.Instruction;
-import dev.morphe.bytecode.instructions.opcodes.CompositeOpCode;
-import dev.morphe.bytecode.program.BytecodeProgram;
 import dev.morphe.bytecode.type.CompositeBytecodeType;
+import dev.morphe.bytecode.type.IBytecodeType;
 import dev.morphe.runtime.exception.field.UnknownFieldException;
 import dev.morphe.runtime.exception.type.TypeMismatchException;
 import dev.morphe.runtime.type.composite.CompositeType;
 import dev.morphe.runtime.type.composite.FieldType;
+import dev.morphe.runtime.type.composite.TraitType;
 import dev.morphe.runtime.value.IValue;
 import dev.morphe.runtime.value.composite.CompositeValue;
 import dev.morphe.runtime.value.reference.ReferenceValue;
 import dev.morphe.vm.ExecutionContext;
-import dev.morphe.vm.VirtualMachine;
 import dev.morphe.vm.exception.internal.composite.InvalidCompositeReferenceException;
 import dev.morphe.vm.type.RuntimeTypeChecker;
 import dev.morphe.vm.type.TypeResolver;
@@ -82,7 +80,7 @@ public final class CompositeOperations {
    */
   public static IValue get(ExecutionContext context, ReferenceValue reference, String field) {
     IValue value = context.heap().load(reference.address());
-    if (!(value instanceof CompositeValue composite)) throw new InvalidCompositeReferenceException(reference.address());
+    if (!(value instanceof CompositeValue composite)) throw new InvalidCompositeReferenceException(reference);
     return composite.get(field);
   }
 
@@ -106,7 +104,7 @@ public final class CompositeOperations {
    */
   public static void set(ExecutionContext context, ReferenceValue reference, String field, IValue value) {
     IValue stored = context.heap().load(reference.address());
-    if (!(stored instanceof CompositeValue composite)) throw new InvalidCompositeReferenceException(reference.address());
+    if (!(stored instanceof CompositeValue composite)) throw new InvalidCompositeReferenceException(reference);
     FieldType fieldType = composite.type().field(field);
     if (fieldType == null) {
       composite.set(field, value);
@@ -133,10 +131,24 @@ public final class CompositeOperations {
   public static boolean match(ExecutionContext context, ReferenceValue leftRef, ReferenceValue rightRef) {
     IValue leftStored = context.heap().load(leftRef.address());
     IValue rightStored = context.heap().load(rightRef.address());
-    if (!(leftStored instanceof CompositeValue leftComposite))
-      throw new InvalidCompositeReferenceException(leftRef.address());
-    if (!(rightStored instanceof CompositeValue rightComposite))
-      throw new InvalidCompositeReferenceException(rightRef.address());
+    if (!(leftStored instanceof CompositeValue leftComposite)) throw new InvalidCompositeReferenceException(leftRef);
+    if (!(rightStored instanceof CompositeValue rightComposite)) throw new InvalidCompositeReferenceException(rightRef);
     return leftComposite.matchesShape(rightComposite);
+  }
+
+  /**
+   * Checks whether a target composite satisfies a specified trait type.
+   *
+   * @param context the execution context containing the heap
+   * @param reference the reference to the target composite
+   * @param type the bytecode type representing the trait
+   * @return true if the composite satisfies the trait
+   * @throws InvalidCompositeReferenceException if the reference does not point to a composite value
+   */
+  public static boolean satisfiesTrait(ExecutionContext context, ReferenceValue reference, IBytecodeType type) {
+    IValue stored = context.heap().load(reference.address());
+    if (!(stored instanceof CompositeValue composite)) throw new InvalidCompositeReferenceException(reference);
+    TraitType traitType = (TraitType) TypeResolver.resolve(type);
+    return composite.type().satisfies(traitType);
   }
 }

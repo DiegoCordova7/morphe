@@ -1,23 +1,10 @@
-/*
- * Copyright 2026 DiegoCordova
- *
- * Licensed under the Apache License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
- *
- *     https://www.apache.org/licenses/LICENSE-2.0
- *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
- * limitations under the License.
- */
 package dev.morphe.bytecode.builder;
 
 import dev.morphe.bytecode.constants.IntegerConstant;
+import dev.morphe.bytecode.exception.BytecodeException;
 import dev.morphe.bytecode.exception.argument.InvalidArgumentException;
 import dev.morphe.bytecode.exception.argument.NullArgumentException;
+import dev.morphe.bytecode.exception.state.*;
 import dev.morphe.bytecode.instructions.Instruction;
 import dev.morphe.bytecode.instructions.opcodes.ControlOpCode;
 import dev.morphe.bytecode.instructions.opcodes.StackOpCode;
@@ -101,7 +88,7 @@ class BytecodeBuilderTest {
     BytecodeBuilder builder = new BytecodeBuilder();
     Label label = builder.createLabel();
     builder.mark(label);
-    assertThrows(InvalidArgumentException.class, () -> builder.mark(label));
+    assertThrows(LabelAlreadyMarkedException.class, () -> builder.mark(label));
   }
 
   @Test
@@ -139,7 +126,7 @@ class BytecodeBuilderTest {
     builder.emit(ControlOpCode.JMP, target);
     builder.function(createFunction("main", 0));
     builder.entryFunction(0);
-    assertThrows(InvalidArgumentException.class, builder::build);
+    assertThrows(UnmarkedLabelException.class, builder::build);
   }
 
   @Test
@@ -235,7 +222,7 @@ class BytecodeBuilderTest {
     Label entryPoint = builder.createLabel();
     int index = builder.function("main", createFunctionType(), entryPoint);
     builder.entryFunction(index);
-    assertThrows(InvalidArgumentException.class, builder::build);
+    assertThrows(UnresolvedFunctionsException.class, builder::build);
   }
 
   @Test
@@ -243,7 +230,7 @@ class BytecodeBuilderTest {
     BytecodeBuilder builder = new BytecodeBuilder();
     Label entryPoint = builder.createLabel();
     int index = builder.function("main", createFunctionType(), entryPoint);
-    assertThrows(InvalidArgumentException.class, () -> builder.completeFunction(index, List.of()));
+    assertThrows(FunctionEntryPointNotMarkedException.class, () -> builder.completeFunction(index, List.of()));
   }
 
   @Test
@@ -273,7 +260,7 @@ class BytecodeBuilderTest {
     builder.function(createFunction("main", 0));
     builder.function(createFunction("other", 0));
     builder.entryFunction(0);
-    assertThrows(InvalidArgumentException.class, () -> builder.entryFunction(1));
+    assertThrows(EntryFunctionAlreadyDefinedException.class, () -> builder.entryFunction(1));
   }
 
   @Test
@@ -315,7 +302,7 @@ class BytecodeBuilderTest {
     builder.function(createFunction("main", 0));
     builder.entryFunction(0);
     assertEquals(0, regionIndex);
-    assertThrows(InvalidArgumentException.class, builder::build);
+    assertThrows(UnresolvedAttemptRegionsException.class, builder::build);
   }
 
   @Test
@@ -331,7 +318,7 @@ class BytecodeBuilderTest {
   void rejectsBuildWithoutEntryFunction() {
     BytecodeBuilder builder = new BytecodeBuilder();
     builder.function(createFunction("main", 0));
-    assertThrows(InvalidArgumentException.class, builder::build);
+    assertThrows(NoEntryFunctionDefinedException.class, builder::build);
   }
 
   @Test

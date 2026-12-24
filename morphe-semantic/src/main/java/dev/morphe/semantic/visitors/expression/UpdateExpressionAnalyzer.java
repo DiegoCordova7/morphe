@@ -23,6 +23,11 @@ import dev.morphe.semantic.visitors.context.SemanticContext;
 public final class UpdateExpressionAnalyzer {
 
   /**
+   * Creates a default update expression analyzer.
+   */
+  public UpdateExpressionAnalyzer() {}
+
+  /**
    * Analyzes an update expression.
    *
    * <p>The operand must be a variable expression whose resolved symbol is
@@ -34,7 +39,7 @@ public final class UpdateExpressionAnalyzer {
    * @throws NullSemanticArgumentException if {@code expression} or
    *     {@code context} is null
    * @throws InvalidUpdateTargetException if the operand does not reference
-   *     a mutable symbol
+   *     a valid variable or parameter symbol
    * @throws InvalidUpdateOperandException if the operand type is not
    *     numeric
    */
@@ -44,11 +49,9 @@ public final class UpdateExpressionAnalyzer {
     if (!(expression.operand() instanceof VariableExpression variable))
       throw new InvalidUpdateTargetException("<expression>");
     Symbol symbol = context.symbols().resolve(variable.name());
-    if (symbol.kind() != SymbolKind.VARIABLE && symbol.kind() != SymbolKind.PARAMETER)
+    if (symbol == null || (symbol.kind() != SymbolKind.VARIABLE && symbol.kind() != SymbolKind.PARAMETER))
       throw new InvalidUpdateTargetException(variable.name());
     context.symbol(variable, symbol);
-    if (symbol.kind() != SymbolKind.VARIABLE && symbol.kind() != SymbolKind.PARAMETER)
-      throw new InvalidUpdateTargetException(variable.name());
     IASTType operandType = symbol.type();
     if (operandType != PrimitiveType.INTEGER && operandType != PrimitiveType.DOUBLE)
       throw new InvalidUpdateOperandException(operandType);

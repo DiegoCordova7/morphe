@@ -1,21 +1,7 @@
-/*
- * Copyright 2026 DiegoCordova
- *
- * Licensed under the Apache License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
- *
- *     https://www.apache.org/licenses/LICENSE-2.0
- *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
- * limitations under the License.
- */
 package dev.morphe.bytecode.program;
 
 import dev.morphe.bytecode.exception.argument.InvalidArgumentException;
+import dev.morphe.bytecode.exception.argument.InvalidIndexException;
 import dev.morphe.bytecode.exception.argument.NullArgumentException;
 import dev.morphe.bytecode.type.FunctionBytecodeType;
 
@@ -37,9 +23,24 @@ import java.util.Objects;
  */
 public final class FunctionDefinition {
 
+  /**
+   * The name of the function.
+   */
   private final String name;
+
+  /**
+   * The bytecode type signature of the function.
+   */
   private final FunctionBytecodeType type;
+
+  /**
+   * The index of the first instruction belonging to the function.
+   */
   private final int entryPoint;
+
+  /**
+   * The immutable list of variables captured by the function.
+   */
   private final List<CaptureDefinition> captures;
 
   /**
@@ -48,12 +49,9 @@ public final class FunctionDefinition {
    * @param name the function name
    * @param type the function signature
    * @param entryPoint the index of the first instruction belonging to
-   * the function
-   *
-   * @throws NullArgumentException if {@code name} or {@code type} is
-   * {@code null}
-   * @throws InvalidArgumentException if {@code name} is blank or
-   * {@code entryPoint} is negative
+   *        the function
+   * @throws NullArgumentException if {@code name} or {@code type} is {@code null}
+   * @throws InvalidArgumentException if {@code name} is blank or {@code entryPoint} is negative
    */
   public FunctionDefinition(String name, FunctionBytecodeType type, int entryPoint) {
     this(name, type, entryPoint, List.of());
@@ -65,13 +63,12 @@ public final class FunctionDefinition {
    * @param name the function name
    * @param type the function signature
    * @param entryPoint the index of the first instruction belonging to
-   * the function
+   *        the function
    * @param captures the variables captured by the function
-   *
    * @throws NullArgumentException if any argument is {@code null}, or if
-   * {@code captures} contains a {@code null} element
+   *         {@code captures} contains a {@code null} element
    * @throws InvalidArgumentException if {@code name} is blank or
-   * {@code entryPoint} is negative
+   *         {@code entryPoint} is negative
    */
   public FunctionDefinition(String name, FunctionBytecodeType type, int entryPoint, List<CaptureDefinition> captures) {
     if (name == null) throw new NullArgumentException("name");
@@ -141,12 +138,11 @@ public final class FunctionDefinition {
    *
    * @param index the capture index
    * @return the capture definition
-   * @throws InvalidArgumentException if {@code index} is outside the
-   * valid capture range
+   * @throws InvalidIndexException if {@code index} is outside the
+   *         valid capture range
    */
   public CaptureDefinition captureAt(int index) {
-    if (index < 0 || index >= captures.size())
-      throw new InvalidArgumentException("index", "capture index out of bounds: " + index);
+    if (index < 0 || index >= captures.size()) throw new InvalidIndexException("capture list", index, captures.size());
     return captures.get(index);
   }
 

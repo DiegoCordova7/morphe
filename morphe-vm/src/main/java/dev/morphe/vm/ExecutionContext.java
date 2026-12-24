@@ -45,6 +45,11 @@ public final class ExecutionContext {
     /**
      * Creates an execution context snapshot.
      *
+     * @param stack the operand stack state
+     * @param memory the linear memory state
+     * @param allocator the memory allocator state
+     * @param heap the heap state
+     * @param callStack the call stack state
      * @throws NullArgumentException if any component snapshot is {@code null}
      */
     public Snapshot {
@@ -56,10 +61,29 @@ public final class ExecutionContext {
     }
   }
 
+  /**
+   * The operand evaluation stack used for expression evaluation and bytecode execution.
+   */
   private final ValueStack stack;
+
+  /**
+   * The primary memory management space.
+   */
   private final Memory memory;
+
+  /**
+   * The memory allocator responsible for managing allocations within the memory spaces.
+   */
   private final MemoryAllocator allocator;
+
+  /**
+   * The dynamic memory heap storing composite objects, traits, and reference values.
+   */
   private final Heap heap;
+
+  /**
+   * The call stack tracking active function invocations, local scopes, and return addresses.
+   */
   private final CallStack callStack;
 
   /**

@@ -12,8 +12,19 @@ import dev.morphe.lexer.source.SourceSpan;
  */
 public final class Token {
 
+  /**
+   * The token kind.
+   */
   private final ITokenKind kind;
+
+  /**
+   * The exact source text represented by this token.
+   */
   private final String lexeme;
+
+  /**
+   * The source range occupied by this token.
+   */
   private final SourceSpan span;
 
   /**
@@ -23,7 +34,7 @@ public final class Token {
    * @param lexeme the exact source text represented by this token
    * @param span the source range occupied by this token
    * @throws NullArgumentException if {@code kind}, {@code lexeme}, or
-   * {@code span} is null
+   *                               {@code span} is {@code null}
    */
   public Token(ITokenKind kind, String lexeme, SourceSpan span) {
     if (kind == null) throw new NullArgumentException("kind");

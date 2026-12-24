@@ -41,6 +41,9 @@ import java.util.function.Function;
  */
 public final class PrimaryParser extends AbstractParser implements IExpressionParser {
 
+  /**
+   * Mapping of token kinds to their respective parsing functions.
+   */
   private final Map<ITokenKind, Function<TokenCursor, IExpressionParser>> parsers = new HashMap<>();
 
   /**

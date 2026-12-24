@@ -153,4 +153,19 @@ class CompositeParserTest extends AParserTest {
         cursor("type Person { name : String;")).parse()
     );
   }
+
+  @Test
+  void parsesCompositeWithTrait() {
+    CompositeDeclaration declaration = new CompositeParser(
+        cursor("""
+            type User : Named {
+                name : String;
+            }
+            """)
+    ).parse();
+    assertEquals("User", declaration.name());
+    assertEquals(1, declaration.fields().size());
+    assertEquals(1, declaration.traits().size());
+    assertEquals("Named", declaration.traits().get(0).toString());
+  }
 }

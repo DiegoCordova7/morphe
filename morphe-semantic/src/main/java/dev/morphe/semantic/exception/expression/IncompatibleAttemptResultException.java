@@ -13,9 +13,6 @@ import dev.morphe.semantic.exception.SemanticException;
  */
 public final class IncompatibleAttemptResultException extends SemanticException {
 
-  private final IASTType bodyType;
-  private final IASTType fallbackType;
-
   /**
    * Creates an exception for incompatible attempt result types.
    *
@@ -24,25 +21,5 @@ public final class IncompatibleAttemptResultException extends SemanticException 
    */
   public IncompatibleAttemptResultException(IASTType bodyType, IASTType fallbackType) {
     super("Incompatible attempt result types: body produces " + bodyType + " but fallback produces " + fallbackType);
-    this.bodyType = bodyType;
-    this.fallbackType = fallbackType;
-  }
-
-  /**
-   * Returns the type produced by the attempted body.
-   *
-   * @return the body result type
-   */
-  public IASTType bodyType() {
-    return bodyType;
-  }
-
-  /**
-   * Returns the type produced by the fallback expression.
-   *
-   * @return the fallback result type
-   */
-  public IASTType fallbackType() {
-    return fallbackType;
   }
 }

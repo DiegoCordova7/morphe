@@ -24,10 +24,29 @@ import java.util.Objects;
  */
 public final class FunctionDeclaration implements IDeclaration {
 
+  /**
+   * The source range corresponding to this function declaration in the source code.
+   */
   private final SourceRange range;
+
+  /**
+   * The name of the declared function.
+   */
   private final String name;
+
+  /**
+   * The immutable list of parameters accepted by this function.
+   */
   private final List<Parameter> parameters;
+
+  /**
+   * The declared return type of this function.
+   */
   private final IASTType returnType;
+
+  /**
+   * The block statement representing the executable body of this function.
+   */
   private final BlockStatement body;
 
   /**

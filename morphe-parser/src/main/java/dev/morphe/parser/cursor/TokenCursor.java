@@ -20,7 +20,14 @@ import java.util.List;
  */
 public final class TokenCursor {
 
+  /**
+   * The list of tokens comprising the token stream.
+   */
   private final List<Token> tokens;
+
+  /**
+   * The current zero-based index within the token stream.
+   */
   private int position;
 
   /**
@@ -54,7 +61,7 @@ public final class TokenCursor {
    *
    * @param offset the number of tokens ahead of the current position
    * @return the token at the specified offset, or EOF if the requested
-   *     position exceeds the token stream
+   *         position exceeds the token stream
    * @throws InvalidArgumentException if {@code offset} is negative
    */
   public Token peek(int offset) {
@@ -82,7 +89,7 @@ public final class TokenCursor {
    *
    * @param kind the token kind to check
    * @return {@code true} if the current token has the specified kind;
-   *     {@code false} otherwise
+   *         {@code false} otherwise
    * @throws NullArgumentException if {@code kind} is {@code null}
    */
   public boolean check(ITokenKind kind) {
@@ -94,8 +101,7 @@ public final class TokenCursor {
    * Consumes the current token if it has the specified kind.
    *
    * @param kind the token kind to match
-   * @return {@code true} if the token was consumed;
-   *     {@code false} otherwise
+   * @return {@code true} if the token was consumed; {@code false} otherwise
    * @throws NullArgumentException if {@code kind} is {@code null}
    */
   public boolean match(ITokenKind kind) {
@@ -109,7 +115,7 @@ public final class TokenCursor {
    * stream.
    *
    * @return {@code true} if the current token is EOF;
-   *     {@code false} otherwise
+   *         {@code false} otherwise
    */
   public boolean isAtEnd() {
     return current().kind() == SpecialTokenKind.EOF;
@@ -121,8 +127,7 @@ public final class TokenCursor {
    * <p>If the cursor is at the beginning of the token stream, the current
    * token is returned.</p>
    *
-   * @return the previous token, or the current token if the cursor is at
-   *     the beginning of the stream
+   * @return the previous token, or the current token if the cursor is at the beginning of the stream
    */
   public Token previous() {
     return tokens.get(Math.max(0, position - 1));

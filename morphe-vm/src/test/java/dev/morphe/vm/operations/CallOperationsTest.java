@@ -11,6 +11,7 @@ import dev.morphe.runtime.environment.ClosureEnvironment;
 import dev.morphe.runtime.value.callable.FunctionValue;
 import dev.morphe.runtime.value.primitive.numeric.IntegerValue;
 import dev.morphe.vm.VirtualMachine;
+import dev.morphe.vm.exception.argument.ArgumentCountMismatchException;
 import dev.morphe.vm.exception.internal.call.RootFrameReturnException;
 import dev.morphe.vm.scope.CallFrame;
 import org.junit.jupiter.api.Test;
@@ -82,7 +83,7 @@ class CallOperationsTest {
             function("foo", 0, 2)
         )
     );
-    assertThrows(IllegalArgumentException.class, () -> CallOperations.call(vm, program, 1, 1));
+    assertThrows(ArgumentCountMismatchException.class, () -> CallOperations.call(vm, program, 1, 1));
   }
 
   @Test

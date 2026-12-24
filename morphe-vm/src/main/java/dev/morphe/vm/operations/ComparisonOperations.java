@@ -26,6 +26,7 @@ public final class ComparisonOperations {
   /**
    * Compares two runtime values for equality.
    *
+   * @param context the execution context
    * @param left the left operand
    * @param right the right operand
    * @return {@link BooleanValue#TRUE} if both values are equal;
@@ -37,14 +38,10 @@ public final class ComparisonOperations {
     return BooleanValue.of(resolvedLeft.equals(resolvedRight));
   }
 
-  private static IValue resolve(ExecutionContext context, IValue value) {
-    if (value instanceof ReferenceValue reference) return context.heap().load(reference.address());
-    return value;
-  }
-
   /**
    * Compares two runtime values for inequality.
    *
+   * @param context the execution context
    * @param left the left operand
    * @param right the right operand
    * @return {@link BooleanValue#TRUE} if both values are not equal;
@@ -54,6 +51,18 @@ public final class ComparisonOperations {
     IValue resolvedLeft = resolve(context, left);
     IValue resolvedRight = resolve(context, right);
     return BooleanValue.of(!resolvedLeft.equals(resolvedRight));
+  }
+
+  /**
+   * Resolves a runtime value, dereferencing it from the heap if it is a reference value.
+   *
+   * @param context the execution context
+   * @param value the value to resolve
+   * @return the resolved runtime value
+   */
+  private static IValue resolve(ExecutionContext context, IValue value) {
+    if (value instanceof ReferenceValue reference) return context.heap().load(reference.address());
+    return value;
   }
 
   /**

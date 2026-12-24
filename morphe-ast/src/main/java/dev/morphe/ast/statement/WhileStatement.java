@@ -24,8 +24,19 @@ import dev.morphe.ast.visitor.IStatementVisitor;
  */
 public final class WhileStatement implements IStatement {
 
+  /**
+   * The source range corresponding to this while statement in the source code.
+   */
   private final SourceRange range;
+
+  /**
+   * The boolean condition evaluated before each iteration to determine if the loop continues.
+   */
   private final IExpression condition;
+
+  /**
+   * The block statement executed during each iteration of the while loop.
+   */
   private final BlockStatement body;
 
   /**

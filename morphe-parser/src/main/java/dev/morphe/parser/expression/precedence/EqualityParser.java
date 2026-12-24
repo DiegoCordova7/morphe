@@ -44,14 +44,17 @@ public final class EqualityParser extends AbstractParser implements IExpressionP
     IExpression left = new RelationalParser(cursor).parse();
     while (cursor.check(OperatorTokenKind.EQUAL)
         || cursor.check(OperatorTokenKind.NOT_EQUAL)
-        || cursor.check(OperatorTokenKind.STRUCT_MATCH)) {
+        || cursor.check(OperatorTokenKind.STRUCT_MATCH)
+        || cursor.check(OperatorTokenKind.IS)) {
       BinaryOperator operator;
       if (cursor.check(OperatorTokenKind.EQUAL)) {
         operator = BinaryOperator.EQUAL;
       } else if (cursor.check(OperatorTokenKind.NOT_EQUAL)) {
         operator = BinaryOperator.NOT_EQUAL;
-      } else {
+      } else if (cursor.check(OperatorTokenKind.STRUCT_MATCH)) {
         operator = BinaryOperator.STRUCT_MATCH;
+      } else {
+        operator = BinaryOperator.IS;
       }
       cursor.advance();
       IExpression right = new RelationalParser(cursor).parse();

@@ -12,6 +12,7 @@ package dev.morphe.semantic.result;
  */
 public final class StatementResult {
 
+  /** Indicates whether the statement always returns from the current function. */
   private final boolean alwaysReturns;
 
   /**

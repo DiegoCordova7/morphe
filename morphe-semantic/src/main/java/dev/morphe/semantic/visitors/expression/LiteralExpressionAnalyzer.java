@@ -29,6 +29,7 @@ import dev.morphe.semantic.type.LiteralTypeResolver;
  */
 public final class LiteralExpressionAnalyzer {
 
+  /** The literal type resolver used to resolve literal expression types. */
   private final LiteralTypeResolver resolver = new LiteralTypeResolver();
 
   /**

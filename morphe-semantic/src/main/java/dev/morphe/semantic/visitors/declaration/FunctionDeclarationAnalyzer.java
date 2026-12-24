@@ -23,17 +23,26 @@ import static dev.morphe.semantic.visitors.validator.SemanticArgumentValidator.v
  * environment. This analyzer extracts the declared parameter types and
  * return type, constructs the corresponding {@link FunctionType}, and
  * registers the function as a {@link SymbolKind#FUNCTION} symbol in the
- * current semantic scope.</p>
+ * current semantic scope.
+ * </p>
  *
  * <p>This analyzer is responsible for the declaration-level registration
  * of the function. Analysis of parameters, the function body, statements,
  * expressions, and patterns is delegated to their corresponding semantic
- * analysis components.</p>
+ * analysis components.
+ * </p>
  */
 public final class FunctionDeclarationAnalyzer {
 
+  /** The statement visitor used to analyze the body and statements within the function declaration. */
   private final SemanticStatementVisitor statementVisitor;
 
+  /**
+   * Creates a new function declaration analyzer using the specified statement visitor.
+   *
+   * @param statementVisitor the visitor used to analyze the function body statements
+   * @throws NullSemanticArgumentException if {@code statementVisitor} is {@code null}
+   */
   public FunctionDeclarationAnalyzer(SemanticStatementVisitor statementVisitor) {
     if (statementVisitor == null) throw new NullSemanticArgumentException("statementVisitor");
     this.statementVisitor = statementVisitor;
@@ -65,7 +74,8 @@ public final class FunctionDeclarationAnalyzer {
     try {
       List<Symbol> parameterSymbols = new ArrayList<>();
       for (Parameter parameter : declaration.parameters()) {
-        Symbol symbol = new Symbol(parameter.name(), SymbolKind.PARAMETER, parameter.type(), false);
+        IASTType semanticParameterType = context.resolver().resolve(parameter.type());
+        Symbol symbol = new Symbol(parameter.name(), SymbolKind.PARAMETER, semanticParameterType, false);
         context.symbols().define(symbol);
         parameterSymbols.add(symbol);
       }

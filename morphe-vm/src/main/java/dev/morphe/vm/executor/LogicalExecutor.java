@@ -12,27 +12,27 @@ import dev.morphe.vm.operations.LogicalOperations;
  * Executes logical bytecode instructions.
  *
  * <p>
- * This executor implements the execution semantics of every
- * {@link LogicalOpCode logical opcode}. Logical instructions consume
- * Boolean values from the operand stack and push the resulting
- * {@link BooleanValue Boolean value}
- * back onto the stack.
+ *  This executor implements the execution semantics of every
+ *  {@link LogicalOpCode logical opcode}. Logical instructions consume
+ *  Boolean values from the operand stack and push the resulting
+ *  {@link BooleanValue Boolean value}
+ *  back onto the stack.
  * </p>
  *
  * <p>
- * Supported operations include:
+ *  Supported operations include:
  * </p>
  *
  * <ul>
- *   <li>{@code AND} – performs a logical conjunction.</li>
- *   <li>{@code OR} – performs a logical disjunction.</li>
- *   <li>{@code NOT} – negates a Boolean value.</li>
+ *    <li>{@code AND} – performs a logical conjunction.</li>
+ *    <li>{@code OR} – performs a logical disjunction.</li>
+ *    <li>{@code NOT} – negates a Boolean value.</li>
  * </ul>
  *
  * <p>
- * The actual logical semantics are delegated to {@link LogicalOperations}.
- * This executor is responsible only for adapting the operand stack to
- * the corresponding logical operation.
+ *  The actual logical semantics are delegated to {@link LogicalOperations}.
+ *  This executor is responsible only for adapting the operand stack to
+ *  the corresponding logical operation.
  * </p>
  */
 public final class LogicalExecutor implements IExecutor<LogicalOpCode> {
@@ -58,8 +58,8 @@ public final class LogicalExecutor implements IExecutor<LogicalOpCode> {
    * top of the operand stack.
    *
    * <p>
-   * The right operand is popped first, followed by the left operand.
-   * The resulting Boolean value is then pushed back onto the stack.
+   *    The right operand is popped first, followed by the left operand.
+   *    The resulting Boolean value is then pushed back onto the stack.
    * </p>
    *
    * @param vm the virtual machine executing the operation
@@ -88,6 +88,14 @@ public final class LogicalExecutor implements IExecutor<LogicalOpCode> {
    */
   @FunctionalInterface
   private interface BinaryLogicalOperation {
+
+    /**
+     * Applies the binary logical operation to the given operands.
+     *
+     * @param left the left operand
+     * @param right the right operand
+     * @return the resulting runtime value
+     */
     IValue apply(IValue left, IValue right);
   }
 
@@ -96,6 +104,13 @@ public final class LogicalExecutor implements IExecutor<LogicalOpCode> {
    */
   @FunctionalInterface
   private interface UnaryLogicalOperation {
+
+    /**
+     * Applies the unary logical operation to the given operand.
+     *
+     * @param value the operand value
+     * @return the resulting runtime value
+     */
     IValue apply(IValue value);
   }
 }

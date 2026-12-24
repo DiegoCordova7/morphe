@@ -2,6 +2,7 @@ package dev.morphe.ast.visitor;
 
 import dev.morphe.ast.declaration.CompositeDeclaration;
 import dev.morphe.ast.declaration.FunctionDeclaration;
+import dev.morphe.ast.declaration.TraitDeclaration;
 
 /**
  * Visitor for traversing declaration nodes in the Morphe abstract
@@ -36,4 +37,13 @@ public interface IDeclarationVisitor<C> {
    * @return always {@code null}
    */
   Void visit(CompositeDeclaration declaration, C context);
+
+  /**
+   * Visits a trait declaration.
+   *
+   * @param declaration the trait declaration being visited
+   * @param context the operational context passed through the traversal
+   * @return always {@code null}
+   */
+  Void visit(TraitDeclaration declaration, C context);
 }

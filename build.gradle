@@ -16,10 +16,76 @@ subprojects {
                     languageVersion = JavaLanguageVersion.of(17)
                 }
             }
-
             project.test {
                 useJUnitPlatform()
             }
         }
+        project.tasks.withType(Javadoc).configureEach {
+            options.memberLevel = JavadocMemberLevel.PRIVATE
+            options.encoding = 'UTF-8'
+            options.charSet = 'UTF-8'
+            options.addStringOption('Xdoclint:all', '-Werror')
+        }
+    }
+}
+
+tasks.register('auditProject') {
+    group = 'Verification'
+    description = 'Audits the monorepo for missing unit tests, test failures, and documentation coverage.'
+    doLast {
+        println "=================================================="
+        println "          MORPHE MONOREPO AUDIT REPORT            "
+        println "=================================================="
+        subprojects { proj ->
+            def javaPlugin = proj.plugins.hasPlugin('java') || proj.plugins.hasPlugin('java-library')
+            if (!javaPlugin) return
+            println "\n[Submodule] -> ${proj.name}"
+            println "--------------------------------------------------"
+            File mainDir = proj.file("src/main/java")
+            File testDir = proj.file("src/test/java")
+            if (!mainDir.exists()) {
+                println "  (i) No src/main/java directory found."
+                return
+            }
+            List<String> missingTests = []
+            mainDir.eachFileRecurse { File file ->
+                if (file.file && file.name.endsWith(".java")) {
+                    if (file.name == "package-info.java" || file.name == "module-info.java") return
+                    String relativePath = mainDir.toPath().relativize(file.toPath()).toString()
+                    String testFileName = file.name.replace(".java", "Test.java")
+                    File testFile = new File(testDir, relativePath.replace(file.name, testFileName))
+                    File altTestFile = new File(testDir, relativePath.replace(file.name, "Test" + file.name))
+                    if (!testFile.exists() && !altTestFile.exists()) missingTests.add(relativePath)
+                }
+            }
+            println "  * Test Coverage Check:"
+            if (missingTests.isEmpty()) println "    [OK] All classes have a corresponding test file."
+            else {
+                println "    [!] Classes without a direct test file (${missingTests.size()}):"
+                missingTests.each { println "        - ${it}" }
+            }
+            File testResultsDir = proj.file("build/test-results/test")
+            if (testResultsDir.exists()) {
+                int totalTests = 0
+                int failedTests = 0
+                int errors = 0
+                testResultsDir.eachFileMatch(~/.*\.xml/) { xmlFile ->
+                    def xml = new groovy.xml.XmlSlurper().parse(xmlFile)
+                    totalTests += xml.@tests.toInteger()
+                    failedTests += xml.@failures.toInteger()
+                    errors += xml.@errors.toInteger()
+                }
+                println "  * Test Execution Summary:"
+                println "    - Total Executed: ${totalTests}"
+                if (failedTests == 0 && errors == 0) println "    [OK] All tests passed successfully."
+                else println "    [X] Failures: ${failedTests}, Errors: ${errors}"
+            } else {
+                println "  * Test Execution Summary:"
+                println "    - (i) No test reports found. Run './gradlew test' first to generate results."
+            }
+        }
+        println "\n=================================================="
+        println "            AUDIT COMPLETE                        "
+        println "=================================================="
     }
 }

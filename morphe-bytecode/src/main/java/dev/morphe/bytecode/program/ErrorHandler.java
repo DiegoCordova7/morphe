@@ -1,18 +1,3 @@
-/*
- * Copyright 2026 DiegoCordova
- *
- * Licensed under the Apache License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
- *
- *     https://www.apache.org/licenses/LICENSE-2.0
- *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
- * limitations under the License.
- */
 package dev.morphe.bytecode.program;
 
 import dev.morphe.bytecode.exception.argument.InvalidArgumentException;
@@ -21,15 +6,26 @@ import dev.morphe.bytecode.exception.argument.NullArgumentException;
 /**
  * Defines a handler for a specific bytecode error.
  *
- * <p>An error handler associates a {@link BytecodeErrorKind} with the entry
- * point at which execution should continue when that error is handled.</p>
+ * <p>
+ * An error handler associates a {@link BytecodeErrorKind} with the entry
+ * point at which execution should continue when that error is handled.
+ * </p>
  *
- * <p>Instances of this class are immutable and are compared by value based
- * on their error kind and entry point.</p>
+ * <p>
+ * Instances of this class are immutable and are compared by value based
+ * on their error kind and entry point.
+ * </p>
  */
 public final class ErrorHandler {
 
+  /**
+   * The kind of bytecode error handled by this handler.
+   */
   private final BytecodeErrorKind errorKind;
+
+  /**
+   * The non-negative instruction entry point of the handler.
+   */
   private final int entryPoint;
 
   /**
@@ -68,8 +64,10 @@ public final class ErrorHandler {
   /**
    * {@inheritDoc}
    *
-   * <p>Two error handlers are equal when they have the same error kind and
-   * entry point.</p>
+   * <p>
+   * Two error handlers are equal when they have the same error kind and
+   * entry point.
+   * </p>
    */
   @Override
   public boolean equals(Object object) {

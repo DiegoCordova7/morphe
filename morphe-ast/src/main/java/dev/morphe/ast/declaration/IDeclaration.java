@@ -15,6 +15,7 @@ public interface IDeclaration extends IASTNode {
    * Accepts a declaration visitor and dispatches this declaration to
    * the appropriate visitor operation.
    *
+   * @param <C> the visitor context type
    * @param visitor the visitor processing this declaration
    * @param context the operational context passed through the traversal
    * @return always {@code null}

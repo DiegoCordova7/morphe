@@ -8,6 +8,7 @@ import dev.morphe.runtime.value.primitive.numeric.IntegerValue;
 import dev.morphe.vm.exception.argument.NullArgumentException;
 import dev.morphe.vm.exception.execution.DivisionByZeroException;
 import dev.morphe.vm.exception.execution.ModuleByZeroException;
+import dev.morphe.vm.exception.internal.type.UnsupportedNumericValueException;
 
 /**
  * Provides arithmetic operations for numeric runtime values.
@@ -25,6 +26,9 @@ import dev.morphe.vm.exception.execution.ModuleByZeroException;
  */
 public final class ArithmeticOperations {
 
+  /**
+   * Private constructor to prevent instantiation of this utility class.
+   */
   private ArithmeticOperations() {}
 
   /**
@@ -145,12 +149,12 @@ public final class ArithmeticOperations {
    * @param value the numeric value to negate
    * @return the negated value
    *
-   * @throws IllegalStateException if the numeric value is not a supported
-   *         runtime numeric implementation
+   * @throws UnsupportedNumericValueException if the numeric value is not a supported
+   * runtime numeric implementation
    */
   public static INumericValue neg(INumericValue value) {
     if (value instanceof IntegerValue integer) return new IntegerValue(-integer.value());
     if (value instanceof DoubleValue doubleValue) return new DoubleValue(-doubleValue.value());
-    throw new IllegalStateException("Unsupported numeric value: " + value.getClass().getSimpleName());
+    throw new UnsupportedNumericValueException(value);
   }
 }

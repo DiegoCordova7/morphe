@@ -18,15 +18,14 @@ import dev.morphe.parser.cursor.TokenCursor;
  * followed by field accesses and/or array accesses.</p>
  *
  * <p>For example:</p>
- *
  * <pre>{@code
- * value = 10;
- * value += 1;
- * person.name = "Diego";
- * person.address.city = "Hermosillo";
- * array[index] = value;
- * matrix[row][column] += value;
- * person.values[0] = value;
+ *  value = 10;
+ *  value += 1;
+ *  person.name = "Diego";
+ *  person.address.city = "Hermosillo";
+ *  array[index] = value;
+ *  matrix[row][column] += value;
+ *  person.values[0] = value;
  * }</pre>
  *
  * <p>The detector does not parse or consume the assignment. It only
@@ -34,6 +33,9 @@ import dev.morphe.parser.cursor.TokenCursor;
  */
 public final class AssignmentTargetDetector {
 
+  /**
+   * Private constructor to prevent instantiation of this utility class.
+   */
   private AssignmentTargetDetector() {}
 
   /**
@@ -43,7 +45,7 @@ public final class AssignmentTargetDetector {
    *
    * @param cursor the token cursor used for lookahead
    * @return {@code true} if an assignment target followed by a supported
-   *     assignment operator is present
+   *         assignment operator is present
    */
   public static boolean starts(TokenCursor cursor) {
     if (!cursor.check(IdentifierTokenKind.IDENTIFIER)) return false;
@@ -75,7 +77,6 @@ public final class AssignmentTargetDetector {
    */
   private static boolean isAssignmentOperator(ITokenKind kind) {
     if (!(kind instanceof OperatorTokenKind operator)) return false;
-
     return switch (operator) {
       case ASSIGN, PLUS_ASSIGN, MINUS_ASSIGN, MULTIPLY_ASSIGN, DIVIDE_ASSIGN, MODULO_ASSIGN -> true;
       default -> false;
@@ -91,7 +92,7 @@ public final class AssignmentTargetDetector {
    * @param cursor the token cursor used for lookahead
    * @param offset the offset pointing to the opening bracket
    * @return the offset immediately after the matching closing bracket,
-   *     or {@code -1} if the access is not closed
+   *         or {@code -1} if the access is not closed
    */
   private static int skipArrayAccess(TokenCursor cursor, int offset) {
     int depth = 1;

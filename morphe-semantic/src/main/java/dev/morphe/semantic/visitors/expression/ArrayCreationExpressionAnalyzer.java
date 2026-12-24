@@ -26,6 +26,7 @@ import dev.morphe.semantic.visitors.context.SemanticContext;
  */
 public final class ArrayCreationExpressionAnalyzer {
 
+  /** The expression visitor used to analyze dimension expressions. */
   private final SemanticExpressionVisitor visitor;
 
   /**

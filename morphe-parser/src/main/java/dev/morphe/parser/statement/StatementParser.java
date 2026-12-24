@@ -26,6 +26,9 @@ import java.util.function.Function;
  */
 public final class StatementParser extends AbstractParser {
 
+  /**
+   * Mapping of token kinds to their respective statement parser factories.
+   */
   private final Map<ITokenKind, Function<TokenCursor, IStatementParser>> parsers;
 
   /**
@@ -62,6 +65,7 @@ public final class StatementParser extends AbstractParser {
   public IStatement parse() {
     if (cursor.check(PunctuationTokenKind.LEFT_BRACE) && startsAnonymousCompositeTypeVariable())
       return new VariableDeclarationStatementParser(cursor).parse();
+    if (startsDestructuringStatement()) return new DestructuringStatementParser(cursor).parse();
     Function<TokenCursor, IStatementParser> factory = parsers.get(cursor.current().kind());
     if (factory != null) return factory.apply(cursor).parse();
     if (startsVariableDeclaration()) return new VariableDeclarationStatementParser(cursor).parse();
@@ -69,14 +73,14 @@ public final class StatementParser extends AbstractParser {
     return new ExpressionStatementParser(cursor).parse();
   }
 
+  /**
+   * Determines whether the current token sequence starts an anonymous composite type variable declaration.
+   *
+   * @return {@code true} if an anonymous composite type variable declaration is present; {@code false} otherwise
+   */
   private boolean startsAnonymousCompositeTypeVariable() {
     int offset = 1;
-    int braceDepth = 1;
-    while (braceDepth > 0 && cursor.peek(offset).kind() != SpecialTokenKind.EOF) {
-      if (cursor.peek(offset).kind() == PunctuationTokenKind.LEFT_BRACE) braceDepth++;
-      else if (cursor.peek(offset).kind() == PunctuationTokenKind.RIGHT_BRACE) braceDepth--;
-      offset++;
-    }
+    offset = getOffset(offset);
     while (cursor.peek(offset).kind() == PunctuationTokenKind.LEFT_BRACKET) {
       if (cursor.peek(offset + 1).kind() != PunctuationTokenKind.RIGHT_BRACKET) return false;
       offset += 2;
@@ -85,29 +89,44 @@ public final class StatementParser extends AbstractParser {
   }
 
   /**
+   * Determines whether the current token sequence starts a destructuring
+   * statement using the TypeName { bindings } = expression syntax.
+   *
+   * @return {@code true} if the current token sequence starts a destructuring statement
+   */
+  public boolean startsDestructuringStatement() {
+    if (!cursor.check(IdentifierTokenKind.IDENTIFIER)) return false;
+    if (cursor.peek(1).kind() != PunctuationTokenKind.LEFT_BRACE) return false;
+    int offset = 2;
+    offset = getOffset(offset);
+    return cursor.peek(offset).kind() == OperatorTokenKind.ASSIGN;
+  }
+
+  /**
+   * Advances the offset past matching brace pairs during lookahead.
+   *
+   * @param offset the starting token offset
+   * @return the updated offset after balancing braces
+   */
+  private int getOffset(int offset) {
+    int braceDepth = 1;
+    while (braceDepth > 0 && cursor.peek(offset).kind() != SpecialTokenKind.EOF) {
+      if (cursor.peek(offset).kind() == PunctuationTokenKind.LEFT_BRACE) braceDepth++;
+      else if (cursor.peek(offset).kind() == PunctuationTokenKind.RIGHT_BRACE) braceDepth--;
+      offset++;
+    }
+    return offset;
+  }
+
+  /**
    * Determines whether the current token sequence starts a variable
    * declaration using the name : Type syntax.
    *
    * @return {@code true} if the current token sequence starts a variable
-   *     declaration
+   *         declaration
    */
   public boolean startsVariableDeclaration() {
     if (!cursor.check(IdentifierTokenKind.IDENTIFIER)) return false;
     return cursor.peek(1).kind() == PunctuationTokenKind.COLON;
-  }
-
-  /**
-   * Determines whether the specified token kind represents a primitive type.
-   *
-   * @param kind the token kind to inspect
-   * @return {@code true} if the token kind represents a supported primitive
-   *     type
-   */
-  private boolean isPrimitiveType(ITokenKind kind) {
-    return kind == TypeTokenKind.INTEGER
-        || kind == TypeTokenKind.DOUBLE
-        || kind == TypeTokenKind.BOOLEAN
-        || kind == TypeTokenKind.STRING
-        || kind == TypeTokenKind.VOID_TYPE;
   }
 }

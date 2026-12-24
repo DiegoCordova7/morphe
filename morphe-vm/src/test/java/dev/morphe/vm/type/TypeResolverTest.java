@@ -1,14 +1,13 @@
 package dev.morphe.vm.type;
 
-import dev.morphe.bytecode.type.ArrayBytecodeType;
-import dev.morphe.bytecode.type.CompositeBytecodeType;
-import dev.morphe.bytecode.type.IBytecodeType;
-import dev.morphe.bytecode.type.PrimitiveBytecodeType;
+import dev.morphe.bytecode.type.*;
 import dev.morphe.runtime.type.IType;
 import dev.morphe.runtime.type.collection.ArrayType;
 import dev.morphe.runtime.type.composite.CompositeType;
+import dev.morphe.runtime.type.composite.TraitType;
 import dev.morphe.runtime.type.primitive.*;
 import dev.morphe.vm.exception.argument.NullArgumentException;
+import dev.morphe.vm.exception.internal.type.UnsupportedBytecodeTypeException;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -57,7 +56,7 @@ class TypeResolverTest {
   }
 
   @Test
-  void shouldResolveCompositeType() {
+  void shouldResolveEmptyCompositeType() {
     CompositeBytecodeType bytecodeType = new CompositeBytecodeType("Person", List.of());
     IType result = TypeResolver.resolve(bytecodeType);
     assertInstanceOf(CompositeType.class, result);
@@ -67,7 +66,43 @@ class TypeResolverTest {
   }
 
   @Test
+  void shouldResolveCompositeTypeWithFields() {
+    CompositeBytecodeType bytecodeType = new CompositeBytecodeType(
+        "User",
+        List.of(new CompositeBytecodeType.CompositeBytecodeField("id", PrimitiveBytecodeType.INTEGER))
+    );
+    IType result = TypeResolver.resolve(bytecodeType);
+    assertInstanceOf(CompositeType.class, result);
+    CompositeType composite = (CompositeType) result;
+    assertEquals("User", composite.name());
+    assertEquals(1, composite.fields().size());
+    assertEquals("id", composite.fields().get(0).name());
+    assertEquals(IntegerType.INSTANCE, composite.fields().get(0).type());
+  }
+
+  @Test
+  void shouldResolveTraitType() {
+    TraitBytecodeType bytecodeType = new TraitBytecodeType(
+        "Identifiable",
+        List.of(new TraitBytecodeType.TraitBytecodeField("id", PrimitiveBytecodeType.INTEGER))
+    );
+    IType result = TypeResolver.resolve(bytecodeType);
+    assertInstanceOf(TraitType.class, result);
+    TraitType trait = (TraitType) result;
+    assertEquals("Identifiable", trait.name());
+    assertEquals(1, trait.fields().size());
+    assertEquals("id", trait.fields().get(0).name());
+    assertEquals(IntegerType.INSTANCE, trait.fields().get(0).type());
+  }
+
+  @Test
   void shouldRejectNullType() {
     assertThrows(NullArgumentException.class, () -> TypeResolver.resolve(null));
+  }
+
+  @Test
+  void shouldRejectUnsupportedBytecodeType() {
+    IBytecodeType unsupportedType = () -> null;
+    assertThrows(UnsupportedBytecodeTypeException.class, () -> TypeResolver.resolve(unsupportedType));
   }
 }

@@ -16,63 +16,67 @@ import java.util.List;
  *
  * <p>A {@link NamedType} represents a reference to a type declared elsewhere
  * in the program. The resolver uses the current {@link SymbolTable} to find
- * the corresponding type symbol and returns the type associated with it.</p>
+ * the corresponding type symbol and returns the type associated with it.
+ * </p>
  *
  * <p>Type resolution is recursive. Named types nested inside
  * {@link ArrayType} and {@link FunctionType} instances are resolved as part
- * of resolving the containing type.</p>
+ * of resolving the containing type.
+ * </p>
  *
  * <p>For example:</p>
- *
  * <pre>{@code
- * ArrayType(NamedType("Person"))
+ *  ArrayType(NamedType("Person"))
  *             |
  *             v
- * ArrayType(CompositeType("Person", ...))
+ *  ArrayType(CompositeType("Person", ...))
  * }</pre>
  *
  * <p>Multidimensional arrays are resolved recursively as well:</p>
- *
  * <pre>{@code
- * ArrayType(
+ *  ArrayType(
  *     ArrayType(
  *         NamedType("Person")
  *     )
- * )
+ *  )
  *             |
  *             v
- * ArrayType(
+ *  ArrayType(
  *     ArrayType(
  *         CompositeType("Person", ...)
  *     )
- * )
+ *  )
  * }</pre>
  *
  * <p>Function parameter and return types are also resolved:</p>
- *
  * <pre>{@code
- * FunctionType(
+ *  FunctionType(
  *     [NamedType("Person")],
  *     NamedType("Result")
- * )
+ *  )
  *             |
  *             v
- * FunctionType(
+ *  FunctionType(
  *     [CompositeType("Person", ...)],
  *     CompositeType("Result", ...)
- * )
+ *  )
  * }</pre>
  *
  * <p>Types that do not contain references requiring resolution are returned
  * unchanged. When a composite or function type contains at least one
  * unresolved reference, a new type instance containing the resolved types
- * is created.</p>
+ * is created.
+ * </p>
  *
  * <p>The resolver does not perform type compatibility checks. Those
- * responsibilities belong to the type checker.</p>
+ * responsibilities belong to the type checker.
+ * </p>
  */
 public final class TypeResolver {
 
+  /**
+   * Resolves named type references to their underlying AST types using a symbol table.
+   */
   private final SymbolTable symbols;
 
   /**
@@ -91,10 +95,12 @@ public final class TypeResolver {
    *
    * <p>{@link NamedType} instances are resolved through the current symbol
    * scope. {@link ArrayType} and {@link FunctionType} instances are resolved
-   * recursively so that nested named types are also resolved.</p>
+   * recursively so that nested named types are also resolved.
+   * </p>
    *
    * <p>If a type does not contain any references requiring resolution, the
-   * original instance is returned unchanged.</p>
+   * original instance is returned unchanged.
+   * </p>
    *
    * @param type the AST type to resolve
    * @return the resolved type
@@ -117,7 +123,8 @@ public final class TypeResolver {
    * Resolves a named type through the current symbol scope.
    *
    * <p>The symbol associated with the type name must represent a declared
-   * type. The symbol's AST type is returned as the resolved result.</p>
+   * type. The symbol's AST type is returned as the resolved result.
+   * </p>
    *
    * @param type the named type reference to resolve
    * @return the type associated with the named type
@@ -127,7 +134,7 @@ public final class TypeResolver {
   private IASTType resolveNamed(NamedType type) {
     Symbol symbol = symbols.resolve(type.name());
     if (symbol == null) throw new UnknownTypeException(type.name());
-    if (symbol.kind() != SymbolKind.TYPE) throw new InvalidTypeSymbolException(type.name());
+    if (symbol.kind() != SymbolKind.TYPE && symbol.kind() != SymbolKind.TRAIT) throw new InvalidTypeSymbolException(type.name());
     return symbol.type();
   }
 
@@ -136,7 +143,8 @@ public final class TypeResolver {
    *
    * <p>If resolving the element type does not change it, the original array
    * instance is returned. Otherwise, a new array type containing the resolved
-   * element type is created.</p>
+   * element type is created.
+   * </p>
    *
    * @param type the array type to resolve
    * @return the resolved array type
@@ -152,7 +160,8 @@ public final class TypeResolver {
    *
    * <p>The original function type is preserved when none of its parameter
    * or return types require resolution. Otherwise, a new function type is
-   * created using the resolved types.</p>
+   * created using the resolved types.
+   * </p>
    *
    * @param type the function type to resolve
    * @return the resolved function type
@@ -171,25 +180,48 @@ public final class TypeResolver {
     return new FunctionType(parameterTypes, returnType);
   }
 
+  /**
+   * Resolves the types of fields within a composite type's field list.
+   *
+   * @param fields the list of composite fields to resolve
+   * @param changed a mutable single-element boolean array tracking whether any field type changed
+   * @return a new list of fields with resolved types
+   */
   private List<CompositeType.CompositeField> resolveFields(List<CompositeType.CompositeField> fields, boolean[] changed) {
     List<CompositeType.CompositeField> resolvedFields = new ArrayList<>(fields.size());
     for (CompositeType.CompositeField field : fields) {
       IASTType resolvedFieldType = resolve(field.type());
       resolvedFields.add(new CompositeType.CompositeField(field.name(), resolvedFieldType));
-      if (resolvedFieldType != field.type()) {
-        changed[0] = true;
-      }
+      if (resolvedFieldType != field.type()) changed[0] = true;
     }
     return resolvedFields;
   }
 
+  /**
+   * Resolves the traits and field types of a named composite type recursively.
+   *
+   * @param type the composite type to resolve
+   * @return the resolved composite type, or the original instance if unchanged
+   */
   private IASTType resolveComposite(CompositeType type) {
     boolean[] changed = {false};
+    List<TraitType> resolvedTraits = new ArrayList<>(type.traits().size());
+    for (IASTType trait : type.traits()) {
+      TraitType resolvedTrait = (TraitType) resolve(trait);
+      resolvedTraits.add(resolvedTrait);
+      if (resolvedTrait != trait) changed[0] = true;
+    }
     List<CompositeType.CompositeField> resolvedFields = resolveFields(type.fields(), changed);
     if (!changed[0]) return type;
-    return new CompositeType(type.name(), resolvedFields);
+    return new CompositeType(type.name(), resolvedFields, resolvedTraits, type.isImmutable());
   }
 
+  /**
+   * Resolves the field types of an anonymous composite type recursively.
+   *
+   * @param type the anonymous composite type to resolve
+   * @return the resolved anonymous composite type, or the original instance if unchanged
+   */
   private IASTType resolveAnonymousComposite(AnonymousCompositeType type) {
     boolean[] changed = {false};
     List<CompositeType.CompositeField> resolvedFields = resolveFields(type.fields(), changed);

@@ -53,10 +53,8 @@ public final class VariableExpressionAnalyzer {
     Symbol symbol = context.symbols().resolve(expression.name());
     if (symbol == null) throw new UnknownSymbolException(expression.name());
     SymbolKind kind = symbol.kind();
-    if (kind != SymbolKind.VARIABLE && kind != SymbolKind.CONSTANT
-        && kind != SymbolKind.PARAMETER && kind != SymbolKind.FUNCTION) {
+    if (kind != SymbolKind.VARIABLE && kind != SymbolKind.CONSTANT && kind != SymbolKind.PARAMETER && kind != SymbolKind.FUNCTION)
       throw new InvalidSymbolKindException(expression.name(), kind);
-    }
     context.symbol(expression, symbol);
     return new VariableResult(symbol.type(), kind);
   }

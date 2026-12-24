@@ -57,11 +57,34 @@ import java.util.List;
  */
 public final class BytecodeProgram {
 
+  /**
+   * The ordered sequence of instructions composing this program.
+   */
   private final List<Instruction<? extends IOpCode>> instructions;
+
+  /**
+   * The constant pool values referenced by program instructions.
+   */
   private final List<IConstant> constants;
+
+  /**
+   * The bytecode-level type table referenced by instructions.
+   */
   private final List<IBytecodeType> types;
+
+  /**
+   * The function definitions contained within this program.
+   */
   private final List<FunctionDefinition> functions;
+
+  /**
+   * The protected attempt regions contained within this program.
+   */
   private final List<AttemptRegion> attemptRegions;
+
+  /**
+   * The table index of the function used as the program entry point.
+   */
   private final int entryFunction;
 
   /**
@@ -74,10 +97,10 @@ public final class BytecodeProgram {
    * @param attemptRegions the attempt regions contained in the program
    * @param entryFunction the index of the function used as the program entry point
    * @throws NullArgumentException if {@code instructions},
-   * {@code constants}, {@code types}, {@code functions}, or
-   * {@code attemptRegions} is {@code null}
+   *         {@code constants}, {@code types}, {@code functions}, or
+   *         {@code attemptRegions} is {@code null}
    * @throws InvalidIndexException if {@code entryFunction} does not refer
-   * to a function in the function table
+   *         to a function in the function table
    */
   public BytecodeProgram(List<? extends Instruction<? extends IOpCode>> instructions,
                          List<IConstant> constants, List<IBytecodeType> types,
@@ -141,7 +164,7 @@ public final class BytecodeProgram {
    * Returns whether this program contains no instructions.
    *
    * @return {@code true} if the program is empty;
-   * {@code false} otherwise
+   *         {@code false} otherwise
    */
   public boolean isEmpty() {
     return instructions.isEmpty();
@@ -267,6 +290,14 @@ public final class BytecodeProgram {
     return attemptRegions.size();
   }
 
+  /**
+   * Validates that the specified index is within the bounds of the given table.
+   *
+   * @param table the name of the table being accessed
+   * @param index the index to validate
+   * @param size the size of the table
+   * @throws InvalidIndexException if the index is out of bounds
+   */
   private static void validateIndex(String table, int index, int size) {
     if (index < 0 || index >= size) throw new InvalidIndexException(table, index, size);
   }

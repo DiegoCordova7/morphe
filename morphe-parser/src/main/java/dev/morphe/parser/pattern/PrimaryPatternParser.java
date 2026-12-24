@@ -22,6 +22,9 @@ import java.util.function.Function;
  */
 public final class PrimaryPatternParser extends AbstractParser implements IPatternParser {
 
+  /**
+   * Mapping of token kinds to their respective parsing functions.
+   */
   private final Map<ITokenKind, Function<TokenCursor, IPatternParser>> parsers;
 
   /**

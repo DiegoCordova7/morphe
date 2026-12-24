@@ -23,7 +23,14 @@ import java.util.Objects;
  */
 public final class ArrayLiteralExpression implements IExpression {
 
+  /**
+   * The source range corresponding to this array literal expression in the source code.
+   */
   private final SourceRange range;
+
+  /**
+   * The immutable list of expressions representing the elements contained in the array literal.
+   */
   private final List<IExpression> elements;
 
   /**

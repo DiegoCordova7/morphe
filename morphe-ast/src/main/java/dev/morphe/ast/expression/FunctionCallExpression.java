@@ -26,13 +26,24 @@ import java.util.Objects;
  * <p>and:</p>
  *
  * <pre>{@code
- * apply(10, 20, (Integer a, Integer b) => a + b)
+ * apply(10, 20, (a : Integer, b : Integer) => a + b)
  * }</pre>
  */
 public final class FunctionCallExpression implements IExpression {
 
+  /**
+   * The source range corresponding to this function call expression in the source code.
+   */
   private final SourceRange range;
+
+  /**
+   * The expression evaluating to the function being called.
+   */
   private final IExpression function;
+
+  /**
+   * The immutable list of argument expressions passed to the function call.
+   */
   private final List<IExpression> arguments;
 
   /**

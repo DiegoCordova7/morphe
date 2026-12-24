@@ -1,13 +1,21 @@
 package dev.morphe.compiler.visitors.pattern;
 
-import dev.morphe.ast.pattern.DefaultPattern;
 import dev.morphe.bytecode.instructions.opcodes.ControlOpCode;
 import dev.morphe.compiler.context.CompilerPatternContext;
 
-public final class DefaultPatternCompiler implements IPatternCompiler<DefaultPattern> {
+/**
+ * Compiles default fallback patterns in pattern matching constructs into bytecode instructions,
+ * emitting an unconditional jump to the matched target label.
+ */
+public final class DefaultPatternCompiler {
 
-  @Override
-  public Void compile(DefaultPattern pattern, CompilerPatternContext context) {
+  /**
+   * Compiles the default pattern within the given pattern compilation context.
+   *
+   * @param context the pattern compilation context
+   * @return {@code null} upon successful compilation
+   */
+  public Void compile(CompilerPatternContext context) {
     context.function()
         .compiler()
         .builder()

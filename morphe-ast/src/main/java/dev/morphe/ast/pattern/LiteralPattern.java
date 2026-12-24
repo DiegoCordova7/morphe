@@ -16,7 +16,14 @@ import dev.morphe.ast.visitor.IPatternVisitor;
  */
 public final class LiteralPattern implements IPattern {
 
+  /**
+   * The source range corresponding to this literal pattern in the source code.
+   */
   private final SourceRange range;
+
+  /**
+   * The literal value matched by this pattern.
+   */
   private final Object value;
 
   /**

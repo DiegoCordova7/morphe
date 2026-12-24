@@ -1,18 +1,3 @@
-/*
- * Copyright 2026 DiegoCordova
- *
- * Licensed under the Apache License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
- *
- *     https://www.apache.org/licenses/LICENSE-2.0
- *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
- * limitations under the License.
- */
 package dev.morphe.bytecode.program;
 
 import dev.morphe.bytecode.exception.argument.InvalidArgumentException;
@@ -23,16 +8,27 @@ import java.util.Objects;
 /**
  * Defines a value captured from a specific bytecode source.
  *
- * <p>A capture is identified by its source kind and index. The source kind
+ * <p>
+ * A capture is identified by its source kind and index. The source kind
  * determines where the captured value is obtained from, while the index
- * identifies the value within that source.</p>
+ * identifies the value within that source.
+ * </p>
  *
- * <p>Instances of this class are immutable and are compared by value based
- * on their source kind and index.</p>
+ * <p>
+ * Instances of this class are immutable and are compared by value based
+ * on their source kind and index.
+ * </p>
  */
 public final class CaptureDefinition {
 
+  /**
+   * The source from which the value is captured.
+   */
   private final CaptureSourceKind sourceKind;
+
+  /**
+   * The non-negative index of the captured value within its source.
+   */
   private final int index;
 
   /**
@@ -71,11 +67,14 @@ public final class CaptureDefinition {
   /**
    * Compares this capture definition with another object.
    *
-   * <p>Two capture definitions are equal when they have the same source kind
-   * and index.</p>
+   * <p>
+   * Two capture definitions are equal when they have the same source kind
+   * and index.
+   * </p>
    *
    * @param object the object to compare with
-   * @return {@code true} if both objects represent the same capture definition
+   * @return {@code true} if both objects represent the same capture definition;
+   *         {@code false} otherwise
    */
   @Override
   public boolean equals(Object object) {
@@ -84,11 +83,21 @@ public final class CaptureDefinition {
     return index == other.index && sourceKind == other.sourceKind;
   }
 
+  /**
+   * Returns a hash code derived from this capture definition's contents.
+   *
+   * @return the hash code of this capture definition
+   */
   @Override
   public int hashCode() {
     return Objects.hash(sourceKind, index);
   }
 
+  /**
+   * Returns a string representation of this capture definition.
+   *
+   * @return a string containing the source kind and index
+   */
   @Override
   public String toString() {
     return "CaptureDefinition{" +
@@ -96,5 +105,4 @@ public final class CaptureDefinition {
         ", index=" + index +
         '}';
   }
-
 }

@@ -4,6 +4,7 @@ import dev.morphe.ast.declaration.CompositeDeclaration;
 import dev.morphe.ast.source.SourceRange;
 import dev.morphe.ast.type.CompositeType;
 import dev.morphe.ast.type.IASTType;
+import dev.morphe.ast.type.TraitType;
 import dev.morphe.lexer.kind.KeywordTokenKind;
 import dev.morphe.lexer.kind.PunctuationTokenKind;
 import dev.morphe.lexer.token.Token;
@@ -21,19 +22,20 @@ import static dev.morphe.lexer.kind.IdentifierTokenKind.IDENTIFIER;
  * Parses composite type declarations into AST nodes.
  *
  * <p>A composite declaration defines a named type containing one or more
- * typed fields.</p>
+ * typed fields.
+ * </p>
  *
  * <p>For example:</p>
- *
  * <pre>{@code
- * type Person {
+ *  type Person : Timestamped {
  *     name: String;
  *     age: Integer;
- * }
+ *  }
  * }</pre>
  *
  * <p>Each field consists of an identifier, a colon, a type expression,
- * and a terminating semicolon.</p>
+ * and a terminating semicolon.
+ * </p>
  */
 public final class CompositeParser extends AbstractParser implements IDeclarationParser {
 
@@ -53,23 +55,30 @@ public final class CompositeParser extends AbstractParser implements IDeclaratio
    */
   @Override
   public CompositeDeclaration parse() {
-    Token start = consume(KeywordTokenKind.TYPE);
-    String name = consume(IDENTIFIER).lexeme();
+    Token typeToken = consume(KeywordTokenKind.TYPE);
+    Token nameToken = consume(IDENTIFIER);
+    String compositeName = nameToken.lexeme();
+    List<TraitType> traits = new ArrayList<>();
+    if (cursor.match(PunctuationTokenKind.COLON)) {
+      do {
+        TraitType traitType = (TraitType) new TypeParser(cursor).parse();
+        traits.add(traitType);
+      } while (cursor.match(PunctuationTokenKind.COMMA));
+    }
     consume(PunctuationTokenKind.LEFT_BRACE);
     List<CompositeType.CompositeField> fields = new ArrayList<>();
     while (!cursor.check(PunctuationTokenKind.RIGHT_BRACE)) fields.add(parseField());
     Token end = consume(PunctuationTokenKind.RIGHT_BRACE);
-    SourceRange range = SourceConverter.toASTRange(start, end);
-    return new CompositeDeclaration(range, name, fields);
+    SourceRange range = SourceConverter.toASTRange(typeToken, end);
+    return new CompositeDeclaration(range, compositeName, traits, fields);
   }
 
   /**
    * Parses a single field declaration inside a composite type.
    *
    * <p>A field has the following form:</p>
-   *
    * <pre>{@code
-   * name: Type;
+   *    name: Type;
    * }</pre>
    *
    * @return the parsed composite field

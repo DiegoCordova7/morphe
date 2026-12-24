@@ -20,6 +20,9 @@ public enum TypeTokenKind implements ITokenKind {
   /** Void type. */
   VOID_TYPE("Void");
 
+  /**
+   * The source-level representation of the type keyword.
+   */
   private final String lexeme;
 
   /**

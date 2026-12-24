@@ -5,10 +5,19 @@ package dev.morphe.ast.type;
  * double, boolean, string, or void.
  */
 public enum PrimitiveType implements IASTType {
+  /** 32-bit signed integer primitive type. */
   INTEGER,
+
+  /** Double-precision floating-point primitive type. */
   DOUBLE,
+
+  /** Boolean truth value primitive type. */
   BOOLEAN,
+
+  /** Text string primitive type. */
   STRING,
+
+  /** Void absence-of-value primitive type. */
   VOID;
 
   @Override

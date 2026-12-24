@@ -9,9 +9,20 @@ import dev.morphe.bytecode.instructions.opcodes.StackOpCode;
 import dev.morphe.compiler.constant.CompilerConstantResolver;
 import dev.morphe.compiler.context.CompilerPatternContext;
 
-public final class LiteralPatternCompiler implements IPatternCompiler<LiteralPattern> {
+/**
+ * Compiles literal matching patterns into bytecode instructions,
+ * loading pattern subjects, pushing resolved literal constants, comparing equality,
+ * and managing conditional branching to matched or failed labels.
+ */
+public final class LiteralPatternCompiler {
 
-  @Override
+  /**
+   * Compiles the specified literal pattern within the given pattern compilation context.
+   *
+   * @param pattern the literal pattern to compile
+   * @param context the pattern compilation context
+   * @return {@code null} upon successful compilation
+   */
   public Void compile(LiteralPattern pattern, CompilerPatternContext context) {
     BytecodeBuilder builder = context.function().compiler().builder();
     builder.emit(ScopeOpCode.LOAD, context.subjectSlot());

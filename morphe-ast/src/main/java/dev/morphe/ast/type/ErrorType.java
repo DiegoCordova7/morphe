@@ -19,7 +19,14 @@ import java.util.Objects;
  */
 public final class ErrorType implements IASTType {
 
+  /**
+   * The error kind associated with this error type.
+   */
   private final ErrorKind errorKind;
+
+  /**
+   * A flag indicating whether this error type is immutable.
+   */
   private final boolean immutable;
 
   /**

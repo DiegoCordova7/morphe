@@ -31,9 +31,24 @@ import dev.morphe.ast.visitor.IStatementVisitor;
  */
 public final class IfStatement implements IStatement {
 
+  /**
+   * The source range corresponding to this if statement in the source code.
+   */
   private final SourceRange range;
+
+  /**
+   * The boolean condition evaluated to determine which branch is executed.
+   */
   private final IExpression condition;
+
+  /**
+   * The block statement executed when the condition evaluates to true.
+   */
   private final BlockStatement thenBranch;
+
+  /**
+   * The optional block statement executed when the condition evaluates to false.
+   */
   private final BlockStatement elseBranch;
 
   /**

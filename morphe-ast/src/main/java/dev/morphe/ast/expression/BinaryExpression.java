@@ -19,9 +19,24 @@ import dev.morphe.ast.visitor.IExpressionVisitor;
  */
 public final class BinaryExpression implements IExpression {
 
+  /**
+   * The source range corresponding to this binary expression in the source code.
+   */
   private final SourceRange range;
+
+  /**
+   * The left-hand operand expression.
+   */
   private final IExpression left;
+
+  /**
+   * The binary operator applied between the operands.
+   */
   private final BinaryOperator operator;
+
+  /**
+   * The right-hand operand expression.
+   */
   private final IExpression right;
 
   /**

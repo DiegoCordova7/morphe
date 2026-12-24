@@ -39,7 +39,7 @@ public enum OperatorTokenKind implements ITokenKind {
   /** Division assignment operator. */
   DIVIDE_ASSIGN("/="),
 
-  /** Modulo assigment operator. */
+  /** Modulo assignment operator. */
   MODULO_ASSIGN("%="),
 
   // Increment / decrement
@@ -60,6 +60,9 @@ public enum OperatorTokenKind implements ITokenKind {
 
   /** Structural match operator. */
   STRUCT_MATCH("~="),
+
+  /** Type verification / trait satisfaction operator. */
+  IS("is"),
 
   // Relational
 
@@ -99,8 +102,16 @@ public enum OperatorTokenKind implements ITokenKind {
   /** Immutable binding modifier. */
   IMMUTABLE("#");
 
+  /**
+   * The source-level representation of this operator.
+   */
   private final String lexeme;
 
+  /**
+   * Constructs a new operator token kind with the specified lexeme.
+   *
+   * @param lexeme the source-level representation of the operator
+   */
   OperatorTokenKind(String lexeme) {
     this.lexeme = lexeme;
   }
@@ -110,6 +121,7 @@ public enum OperatorTokenKind implements ITokenKind {
    *
    * @return the operator lexeme
    */
+  @Override
   public String lexeme() {
     return lexeme;
   }

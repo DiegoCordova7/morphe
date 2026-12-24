@@ -131,6 +131,7 @@ class LexerTest {
         Arguments.of("attempt", KeywordTokenKind.ATTEMPT),
         Arguments.of("onError", KeywordTokenKind.ON_ERROR),
         Arguments.of("type", KeywordTokenKind.TYPE),
+        Arguments.of("trait", KeywordTokenKind.TRAIT),
         Arguments.of("new", KeywordTokenKind.NEW),
 
         // Literals with fixed lexemes
@@ -159,6 +160,7 @@ class LexerTest {
         Arguments.of("==", OperatorTokenKind.EQUAL),
         Arguments.of("!=", OperatorTokenKind.NOT_EQUAL),
         Arguments.of("~=", OperatorTokenKind.STRUCT_MATCH),
+        Arguments.of("is", OperatorTokenKind.IS),
         Arguments.of(">", OperatorTokenKind.GREATER),
         Arguments.of("<", OperatorTokenKind.LESS),
         Arguments.of(">=", OperatorTokenKind.GREATER_EQUAL),
@@ -178,7 +180,9 @@ class LexerTest {
         Arguments.of("[", PunctuationTokenKind.LEFT_BRACKET),
         Arguments.of("]", PunctuationTokenKind.RIGHT_BRACKET),
         Arguments.of(";", PunctuationTokenKind.SEMICOLON),
-        Arguments.of(",", PunctuationTokenKind.COMMA)
+        Arguments.of(",", PunctuationTokenKind.COMMA),
+        Arguments.of(":", PunctuationTokenKind.COLON),
+        Arguments.of(".", PunctuationTokenKind.DOT)
     );
   }
 

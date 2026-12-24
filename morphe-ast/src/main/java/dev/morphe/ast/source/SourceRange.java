@@ -19,6 +19,8 @@ public record SourceRange(SourcePosition start, SourcePosition end) {
   /**
    * Creates a source range.
    *
+   * @param start the starting position
+   * @param end the ending position
    * @throws NullArgumentException if {@code start} or {@code end}
    * is {@code null}
    * @throws InvalidArgumentException if the start position occurs

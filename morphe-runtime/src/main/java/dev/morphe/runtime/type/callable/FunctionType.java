@@ -1,18 +1,3 @@
-/*
- * Copyright 2026 DiegoCordova
- *
- * Licensed under the Apache License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
- *
- *     https://www.apache.org/licenses/LICENSE-2.0
- *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
- * limitations under the License.
- */
 package dev.morphe.runtime.type.callable;
 
 import dev.morphe.runtime.exception.argument.NullArgumentException;
@@ -41,7 +26,14 @@ import java.util.stream.Collectors;
  */
 public final class FunctionType implements IType {
 
+  /**
+   * The types expected for each parameter of the function.
+   */
   private final List<IType> parameterTypes;
+
+  /**
+   * The return type expected from the function execution.
+   */
   private final IType returnType;
 
   /**
@@ -51,7 +43,7 @@ public final class FunctionType implements IType {
    * @param returnType the return type
    *
    * @throws NullArgumentException if {@code parameterTypes},
-   *     {@code returnType}, or any parameter type is {@code null}
+   * {@code returnType}, or any parameter type is {@code null}
    */
   public FunctionType(List<IType> parameterTypes, IType returnType) {
     if (parameterTypes == null) throw new NullArgumentException("parameterTypes");

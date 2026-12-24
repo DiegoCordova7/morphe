@@ -20,8 +20,19 @@ import java.util.Objects;
  */
 public final class FunctionType implements IASTType {
 
+  /**
+   * The list of parameter types accepted by this function type.
+   */
   private final List<IASTType> parameterTypes;
+
+  /**
+   * The return type produced by this function type.
+   */
   private final IASTType returnType;
+
+  /**
+   * A flag indicating whether this function type is immutable.
+   */
   private final boolean immutable;
 
   /**

@@ -14,13 +14,34 @@ import dev.morphe.parser.statement.IStatementParser;
 
 /**
  * Parses expression statements.
+ *
+ * <p>An expression statement evaluates an expression as a statement,
+ * optionally followed by a statement-terminating semicolon.
+ * </p>
+ *
+ * <p>The parser constructs the corresponding {@link ExpressionStatement}
+ * node and manages its source range accordingly.</p>
  */
 public final class ExpressionStatementParser extends AbstractParser implements IStatementParser {
 
+  /**
+   * Creates an expression statement parser using the specified token cursor.
+   *
+   * @param cursor the token cursor used to read the source tokens
+   */
   public ExpressionStatementParser(TokenCursor cursor) {
     super(cursor);
   }
 
+  /**
+   * Parses an expression statement from the current parser position.
+   *
+   * <p>Consumes an expression and an optional trailing semicolon, calculating
+   * the combined source range for the resulting statement node.
+   * </p>
+   *
+   * @return the parsed expression statement
+   */
   @Override
   public IStatement parse() {
     IExpression expression = new ExpressionParser(cursor).parse();

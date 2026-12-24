@@ -23,53 +23,93 @@ import java.util.Deque;
  * Represents the Morphe virtual machine.
  *
  * <p>
- * The {@code VirtualMachine} is responsible for executing a
- * {@link BytecodeProgram} and maintaining the mutable state required during
- * program execution.
+ *  The {@code VirtualMachine} is responsible for executing a
+ *  {@link BytecodeProgram} and maintaining the mutable state required during
+ *  program execution.
  * </p>
  *
  * <p>
- * Each {@code VirtualMachine} instance owns a single
- * {@link ExecutionContext}, which encapsulates all mutable runtime state,
- * including the operand {@link ValueStack}, execution {@link Memory},
- * {@link Heap}, and the active {@link CallStack}. The VM also maintains an instruction
- * pointer that identifies the position of the instruction currently being executed or
- * the next instruction to be executed.
+ *  Each {@code VirtualMachine} instance owns a single
+ *  {@link ExecutionContext}, which encapsulates all mutable runtime state,
+ *  including the operand {@link ValueStack}, execution {@link Memory},
+ *  {@link Heap}, and the active {@link CallStack}. The VM also maintains an instruction
+ *  pointer that identifies the position of the instruction currently being executed or
+ *  the next instruction to be executed.
  * </p>
  *
  * <p>
- * The instruction pointer is reset to {@code 0} whenever a new program begins
- * execution. Under normal sequential execution, the instruction pointer is
- * automatically advanced after each instruction. Control-flow instructions
- * may explicitly modify the instruction pointer to alter the execution flow.
+ *  The instruction pointer is reset to {@code 0} whenever a new program begins
+ *  execution. Under normal sequential execution, the instruction pointer is
+ *  automatically advanced after each instruction. Control-flow instructions
+ *  may explicitly modify the instruction pointer to alter the execution flow.
  * </p>
  *
  * <p>
- * The VM also maintains a halted state. Execution stops when the VM is halted
- * or when the instruction pointer reaches the end of the program.
+ *  The VM also maintains a halted state. Execution stops when the VM is halted
+ *  or when the instruction pointer reaches the end of the program.
  * </p>
  */
 public final class VirtualMachine {
 
+  /**
+   * Represents a checkpoint of an attempt region state for error recovery.
+   *
+   * @param region the protected attempt region
+   * @param snapshot the captured execution context snapshot
+   */
   private record AttemptCheckpoint(AttemptRegion region, ExecutionContext.Snapshot snapshot) {}
 
+  /**
+   * Stack of active attempt checkpoints for nested error handling.
+   */
   private Deque<AttemptCheckpoint> attemptCheckpoints;
+
+  /**
+   * The mutable execution context containing stack, memory, heap, and call stack.
+   */
   private ExecutionContext context;
+
+  /**
+   * The instruction executor responsible for dispatching and executing bytecode instructions.
+   */
   private final InstructionExecutor executor;
+
+  /**
+   * The I/O handler used for input and output operations.
+   */
   private final IVMIOHandler ioHandler;
+
+  /**
+   * The current instruction pointer identifying the program counter.
+   */
   private int instructionPointer;
+
+  /**
+   * The current execution state of the virtual machine.
+   */
   private VMExecutionState state;
+
+  /**
+   * The kind of input expected when the virtual machine is waiting for input.
+   */
   private PendingInputKind pendingInput;
+
+  /**
+   * The bytecode program currently being executed.
+   */
   private BytecodeProgram program;
 
   /**
    * Creates a new {@code VirtualMachine} in its initial execution state.
    *
    * <p>
-   * The virtual machine creates an execution context with its default
-   * execution resources. The context owns the operand stack, memory,
-   * allocator, heap, and initial root call frame.
+   *     The virtual machine creates an execution context with its default
+   *  execution resources. The context owns the operand stack, memory,
+   *  allocator, heap, and initial root call frame.
    * </p>
+   *
+   * @param ioHandler the I/O handler to use for virtual machine input and output
+   * @throws NullArgumentException if {@code ioHandler} is {@code null}
    */
   public VirtualMachine(IVMIOHandler ioHandler) {
     if (ioHandler == null) throw new NullArgumentException("ioHandler");
@@ -82,14 +122,14 @@ public final class VirtualMachine {
    * Reinitializes the execution state.
    *
    * <p>
-   * This method discards the current execution state and creates a fresh
-   * execution context containing empty runtime structures together with
-   * the root call frame and the global scope.
+   *    This method discards the current execution state and creates a fresh
+   *    execution context containing empty runtime structures together with
+   *    the root call frame and the global scope.
    * </p>
    *
    * <p>
-   * It is invoked when the virtual machine is created and before executing
-   * each new bytecode program.
+   *    It is invoked when the virtual machine is created and before executing
+   *    each new bytecode program.
    * </p>
    */
   private void resetExecutionState() {
@@ -104,26 +144,25 @@ public final class VirtualMachine {
    * Executes the given bytecode program.
    *
    * <p>
-   * Before execution begins, the virtual machine resets its execution
-   * context and execution state. A fresh execution context containing
-   * the global scope and root call frame is created, followed by a
-   * call frame for the program's entry function.
+   *    Before execution begins, the virtual machine resets its execution
+   *    context and execution state. A fresh execution context containing
+   *    the global scope and root call frame is created, followed by a
+   *    call frame for the program's entry function.
    * </p>
    *
    * <p>
-   * The VM then executes instructions sequentially until it is halted or
-   * the instruction pointer reaches the end of the program.
+   *    The VM then executes instructions sequentially until it is halted or
+   *    the instruction pointer reaches the end of the program.
    * </p>
    *
    * <p>
-   * After each instruction is executed, the VM automatically advances the
-   * instruction pointer by one position only when the instruction did not
-   * modify it. This allows control-flow instructions such as jumps and
-   * function calls to take direct control over subsequent execution.
+   *    After each instruction is executed, the VM automatically advances the
+   *    instruction pointer by one position only when the instruction did not
+   *    modify it. This allows control-flow instructions such as jumps and
+   *    function calls to take direct control over subsequent execution.
    * </p>
    *
    * @param program the bytecode program to execute
-   *
    * @throws NullArgumentException if {@code program} is {@code null}
    */
   public void execute(BytecodeProgram program) {
@@ -210,7 +249,6 @@ public final class VirtualMachine {
    * propagated to the caller.</p>
    *
    * @param exception the execution error raised by the instruction executor
-   *
    * @throws VMExecutionException if no active attempt region can handle the
    *     exception
    */
@@ -256,9 +294,7 @@ public final class VirtualMachine {
    * error kind.
    *
    * @param exception the execution exception to classify
-   *
    * @return the bytecode error kind associated with the exception
-   *
    * @throws VMExecutionException if the exception does not have a supported
    *     bytecode error mapping
    */
@@ -273,8 +309,8 @@ public final class VirtualMachine {
    * Returns the execution context associated with this virtual machine.
    *
    * <p>
-   * The context contains the operand stack and memory used during program
-   * execution.
+   *    The context contains the operand stack and memory used during program
+   *    execution.
    * </p>
    *
    * @return the virtual machine execution context
@@ -300,9 +336,9 @@ public final class VirtualMachine {
    * Returns the current instruction pointer.
    *
    * <p>
-   * The instruction pointer identifies the position of the current or next
-   * instruction in the executing program. When execution finishes normally,
-   * it points immediately after the last executed instruction.
+   *    The instruction pointer identifies the position of the current or next
+   *    instruction in the executing program. When execution finishes normally,
+   *    it points immediately after the last executed instruction.
    * </p>
    *
    * @return the current instruction pointer
@@ -315,14 +351,13 @@ public final class VirtualMachine {
    * Changes the instruction pointer to the specified target position.
    *
    * <p>
-   * This method is intended to be used by control-flow instructions to alter
-   * the normal sequential execution of a bytecode program. When an instruction
-   * changes the instruction pointer, the VM preserves the new value instead of
-   * automatically advancing it.
+   *    This method is intended to be used by control-flow instructions to alter
+   *    the normal sequential execution of a bytecode program. When an instruction
+   *    changes the instruction pointer, the VM preserves the new value instead of
+   *    automatically advancing it.
    * </p>
    *
    * @param instructionPointer the target instruction position
-   *
    * @throws InvalidInstructionPointerException if {@code instructionPointer}
    *     is negative
    */
@@ -335,8 +370,8 @@ public final class VirtualMachine {
    * Halts execution of the virtual machine.
    *
    * <p>
-   * The current instruction finishes execution, after which the VM stops
-   * processing further instructions.
+   *    The current instruction finishes execution, after which the VM stops
+   *    processing further instructions.
    * </p>
    */
   public void halt() {
@@ -353,6 +388,11 @@ public final class VirtualMachine {
     return state == VMExecutionState.HALTED;
   }
 
+  /**
+   * Returns whether this virtual machine is currently running.
+   *
+   * @return {@code true} if execution is running; {@code false} otherwise
+   */
   private boolean isRunning() {
     return state == VMExecutionState.RUNNING;
   }
@@ -377,7 +417,6 @@ public final class VirtualMachine {
    * {@link #provideInput(String)}.</p>
    *
    * @param pendingInputKind the type of value expected from the input
-   *
    * @throws NullArgumentException if {@code pendingInputKind} is {@code null}
    */
   public void pauseForInput(PendingInputKind pendingInputKind) {
@@ -400,7 +439,6 @@ public final class VirtualMachine {
    * resumes.</p>
    *
    * @param input the input text provided to the virtual machine
-   *
    * @throws NullArgumentException if the VM is waiting for input but
    *     {@code input} is {@code null}, or if the pending input type is missing
    * @throws NumberFormatException if the expected input type is numeric and

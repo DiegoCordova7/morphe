@@ -3,6 +3,7 @@ package dev.morphe.vm.scope;
 import dev.morphe.runtime.environment.VariableCell;
 import dev.morphe.runtime.value.primitive.numeric.IntegerValue;
 import dev.morphe.vm.exception.argument.NullArgumentException;
+import dev.morphe.vm.exception.internal.scope.InvalidSnapshotException;
 import dev.morphe.vm.exception.internal.scope.InvalidVariableSlotException;
 import dev.morphe.vm.exception.internal.scope.UndefinedVariableException;
 import dev.morphe.vm.memory.Memory;
@@ -247,7 +248,7 @@ class ScopeTest {
     Scope root = new Scope(null);
     Scope parent = new Scope(null);
     Scope.Snapshot snapshot = new Scope.Snapshot(Map.of(), parent.snapshot());
-    assertThrows(IllegalArgumentException.class, () -> root.restore(snapshot));
+    assertThrows(InvalidSnapshotException.class, () -> root.restore(snapshot));
   }
 
   @Test
@@ -255,6 +256,6 @@ class ScopeTest {
     Scope parent = new Scope(null);
     Scope child = new Scope(parent);
     Scope.Snapshot snapshot = new Scope.Snapshot(Map.of(), null);
-    assertThrows(IllegalArgumentException.class, () -> child.restore(snapshot));
+    assertThrows(InvalidSnapshotException.class, () -> child.restore(snapshot));
   }
 }

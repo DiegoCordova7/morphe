@@ -43,7 +43,14 @@ import java.util.List;
  */
 public final class Lexer {
 
+  /**
+   * The cursor used to navigate and consume the source text.
+   */
   private final LexerCursor cursor;
+
+  /**
+   * The resolver used to classify source lexemes into their respective token kinds.
+   */
   private final TokenKindResolver kindResolver;
 
   /**

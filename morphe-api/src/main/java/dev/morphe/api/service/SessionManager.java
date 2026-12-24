@@ -12,13 +12,16 @@ import java.util.concurrent.ConcurrentHashMap;
 @Component
 public class SessionManager {
 
+  /**
+   * Thread-safe map storing active execution sessions mapped by their unique identifiers.
+   */
   private final Map<String, MorpheExecutionService.ExecutionSession> sessions = new ConcurrentHashMap<>();
 
   /**
    * Stores an active execution session associated with a unique session identifier.
    *
-   * @param sessionId The unique session string.
-   * @param session   The execution session containing the engine and I/O handler.
+   * @param sessionId the unique session string
+   * @param session the execution session containing the engine and I/O handler
    */
   public void save(String sessionId, MorpheExecutionService.ExecutionSession session) {
     sessions.put(sessionId, session);
@@ -27,8 +30,8 @@ public class SessionManager {
   /**
    * Retrieves an active execution session by its identifier.
    *
-   * @param sessionId The unique session string.
-   * @return The corresponding execution session, or null if not found or expired.
+   * @param sessionId the unique session string
+   * @return the corresponding execution session, or {@code null} if not found or expired
    */
   public MorpheExecutionService.ExecutionSession get(String sessionId) {
     return sessions.get(sessionId);
@@ -37,7 +40,7 @@ public class SessionManager {
   /**
    * Removes and cleans up an execution session once it has halted, timed out, or failed.
    *
-   * @param sessionId The unique session string to remove.
+   * @param sessionId the unique session string to remove
    */
   public void remove(String sessionId) {
     sessions.remove(sessionId);

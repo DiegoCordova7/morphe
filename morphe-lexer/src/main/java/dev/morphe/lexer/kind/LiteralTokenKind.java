@@ -21,6 +21,9 @@ public enum LiteralTokenKind implements ITokenKind {
   /** Null literal. */
   NULL("null");
 
+  /**
+   * The source lexeme associated with this literal kind.
+   */
   private final String lexeme;
 
   /**

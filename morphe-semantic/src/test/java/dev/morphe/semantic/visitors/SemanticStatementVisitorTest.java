@@ -16,26 +16,12 @@ class SemanticStatementVisitorTest {
   @Test
   void visitsVariableDeclaration() {
     SemanticContext context = new SemanticContext();
-
     SourcePosition position = new SourcePosition(0, 1, 1);
     SourceRange range = new SourceRange(position, position);
-
-    VariableDeclarationStatement statement =
-        new VariableDeclarationStatement(
-            range,
-            "x",
-            PrimitiveType.INTEGER,
-            false,
-            null
-        );
-
-    SemanticStatementVisitor visitor =
-        new SemanticStatementVisitor(new SemanticExpressionVisitor());
-
+    VariableDeclarationStatement statement = new VariableDeclarationStatement(range, "x", PrimitiveType.INTEGER, false, null);
+    SemanticStatementVisitor visitor = new SemanticStatementVisitor(new SemanticExpressionVisitor());
     visitor.visit(statement, context);
-
     Symbol symbol = context.symbol(statement);
-
     assertEquals("x", symbol.name());
     assertEquals(SymbolKind.VARIABLE, symbol.kind());
     assertEquals(PrimitiveType.INTEGER, symbol.type());

@@ -1,23 +1,9 @@
-/*
- * Copyright 2026 DiegoCordova
- *
- * Licensed under the Apache License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
- *
- *     https://www.apache.org/licenses/LICENSE-2.0
- *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
- * limitations under the License.
- */
 package dev.morphe.bytecode.builder;
 
 import dev.morphe.bytecode.constants.IConstant;
 import dev.morphe.bytecode.exception.argument.InvalidArgumentException;
 import dev.morphe.bytecode.exception.argument.NullArgumentException;
+import dev.morphe.bytecode.exception.state.*;
 import dev.morphe.bytecode.instructions.Instruction;
 import dev.morphe.bytecode.instructions.opcodes.IOpCode;
 import dev.morphe.bytecode.program.BytecodeErrorKind;
@@ -28,6 +14,7 @@ import dev.morphe.bytecode.type.FunctionBytecodeType;
 import dev.morphe.bytecode.type.IBytecodeType;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -48,30 +35,51 @@ import java.util.Map;
  */
 public final class BytecodeBuilder {
 
+  /**
+   * Index of the entry point function for the bytecode program, or {@code null} if not yet defined.
+   */
   private Integer entryFunction;
 
+  /**
+   * Ordered list of bytecode instructions accumulated during program construction.
+   */
   private final List<Instruction<? extends IOpCode>> instructions = new ArrayList<>();
+
+  /**
+   * Constant pool values referenced by the generated instructions.
+   */
   private final List<IConstant> constants = new ArrayList<>();
+
+  /**
+   * Type definitions and signatures used within the bytecode program.
+   */
   private final List<IBytecodeType> types = new ArrayList<>();
 
+  /**
+   * Registry managing function definitions, indices, and their metadata lookups.
+   */
   private final FunctionRegistry functions = new FunctionRegistry();
+
+  /**
+   * Registry managing protected attempt regions and their associated error handlers.
+   */
   private final AttemptRegionRegistry attemptRegions = new AttemptRegionRegistry();
 
-  private final Map<Integer, Label> labelReferences = new java.util.HashMap<>();
+  /**
+   * Mapping of label identifiers to their respective label instances for jump and branch resolution.
+   */
+  private final Map<Integer, Label> labelReferences = new HashMap<>();
 
   /**
    * Defines the function used as the program entry point.
    *
    * @param functionIndex the index of the entry function
-   *
-   * @throws InvalidArgumentException if the function index is invalid or
-   * the entry function has already been defined
+   * @throws InvalidArgumentException if the function index is invalid
+   * @throws EntryFunctionAlreadyDefinedException if the entry function has already been defined
    */
   public void entryFunction(int functionIndex) {
-    if (!functions.contains(functionIndex))
-      throw new InvalidArgumentException("functionIndex", "Function index is invalid");
-    if (entryFunction != null)
-      throw new InvalidArgumentException("entryFunction", "Entry function has already been defined");
+    if (!functions.contains(functionIndex)) throw new InvalidArgumentException("functionIndex", "Function index is invalid");
+    if (entryFunction != null) throw new EntryFunctionAlreadyDefinedException();
     entryFunction = functionIndex;
   }
 
@@ -80,7 +88,6 @@ public final class BytecodeBuilder {
    *
    * @param opcode the opcode of the instruction
    * @param operands the operands of the instruction
-   *
    * @throws NullArgumentException if {@code opcode} is null
    */
   public void emit(IOpCode opcode, int... operands) {
@@ -92,7 +99,6 @@ public final class BytecodeBuilder {
    * Emits an existing instruction.
    *
    * @param instruction the instruction to emit
-   *
    * @throws NullArgumentException if {@code instruction} is null
    */
   public void emit(Instruction<? extends IOpCode> instruction) {
@@ -119,6 +125,16 @@ public final class BytecodeBuilder {
   }
 
   /**
+   * Returns the instruction located at the specified position.
+   *
+   * @param index the instruction index
+   * @return the instruction at the given index
+   */
+  public Instruction<? extends IOpCode> instructionAt(int index) {
+    return instructions.get(index);
+  }
+
+  /**
    * Creates a new unmarked label.
    *
    * @return the created label
@@ -131,13 +147,12 @@ public final class BytecodeBuilder {
    * Marks the specified label at the current instruction position.
    *
    * @param label the label to mark
-   *
    * @throws NullArgumentException if {@code label} is null
-   * @throws InvalidArgumentException if the label has already been marked
+   * @throws LabelAlreadyMarkedException if the label has already been marked
    */
   public void mark(Label label) {
     if (label == null) throw new NullArgumentException("label");
-    if (label.isMarked()) throw new InvalidArgumentException("label", "Label has already been marked");
+    if (label.isMarked()) throw new LabelAlreadyMarkedException();
     label.mark(position());
   }
 
@@ -151,10 +166,8 @@ public final class BytecodeBuilder {
    *
    * @param opcode the opcode
    * @param label the target label
-   *
    * @throws NullArgumentException if {@code opcode} or {@code label} is null
-   * @throws InvalidArgumentException if the opcode does not expect exactly
-   * one operand
+   * @throws InvalidArgumentException if the opcode does not expect exactly one operand
    */
   public void emit(IOpCode opcode, Label label) {
     if (opcode == null) throw new NullArgumentException("opcode");
@@ -176,7 +189,6 @@ public final class BytecodeBuilder {
    *
    * @param constant the constant to register
    * @return the index of the constant in the constant pool
-   *
    * @throws NullArgumentException if {@code constant} is null
    */
   public int constant(IConstant constant) {
@@ -197,7 +209,6 @@ public final class BytecodeBuilder {
    *
    * @param type the bytecode type to register
    * @return the index of the bytecode type in the type table
-   *
    * @throws NullArgumentException if {@code type} is null
    */
   public int type(IBytecodeType type) {
@@ -213,7 +224,6 @@ public final class BytecodeBuilder {
    *
    * @param function the function definition to register
    * @return the function index assigned to the function
-   *
    * @throws NullArgumentException if {@code function} is null
    */
   public int function(FunctionDefinition function) {
@@ -228,9 +238,7 @@ public final class BytecodeBuilder {
    * @param type the function bytecode type
    * @param entryPoint the function entry point label
    * @return the reserved function index
-   *
-   * @throws NullArgumentException if {@code name}, {@code type}, or
-   * {@code entryPoint} is null
+   * @throws NullArgumentException if {@code name}, {@code type}, or {@code entryPoint} is null
    */
   public int function(String name, FunctionBytecodeType type, Label entryPoint) {
     return functions.reserve(name, type, entryPoint);
@@ -241,10 +249,9 @@ public final class BytecodeBuilder {
    *
    * @param functionIndex the reserved function index
    * @param captures the function capture definitions
-   *
    * @throws NullArgumentException if {@code captures} is null
-   * @throws InvalidArgumentException if the function is not pending or its
-   * entry point has not been marked
+   * @throws FunctionNotPendingException if the function is not pending
+   * @throws FunctionEntryPointNotMarkedException if its entry point has not been marked
    */
   public void completeFunction(int functionIndex, List<CaptureDefinition> captures) {
     functions.complete(functionIndex, captures);
@@ -257,9 +264,7 @@ public final class BytecodeBuilder {
    * @param end the end label of the protected region
    * @param fallback the fallback entry point label
    * @return the reserved attempt region index
-   *
-   * @throws NullArgumentException if {@code start}, {@code end}, or
-   * {@code fallback} is null
+   * @throws NullArgumentException if {@code start}, {@code end}, or {@code fallback} is null
    */
   public int reserveAttempt(Label start, Label end, Label fallback) {
     return attemptRegions.reserve(start, end, fallback);
@@ -271,10 +276,8 @@ public final class BytecodeBuilder {
    * @param regionIndex the reserved attempt region index
    * @param errorKind the bytecode error kind handled by the handler
    * @param entryPoint the handler entry point label
-   *
-   * @throws NullArgumentException if {@code errorKind} or {@code entryPoint}
-   * is null
-   * @throws InvalidArgumentException if the attempt region is not pending
+   * @throws NullArgumentException if {@code errorKind} or {@code entryPoint} is null
+   * @throws AttemptRegionNotPendingException if the attempt region is not pending
    */
   public void addErrorHandler(int regionIndex, BytecodeErrorKind errorKind, Label entryPoint) {
     attemptRegions.addErrorHandler(regionIndex, errorKind, entryPoint);
@@ -284,9 +287,8 @@ public final class BytecodeBuilder {
    * Completes a previously reserved attempt region.
    *
    * @param regionIndex the reserved attempt region index
-   *
-   * @throws InvalidArgumentException if the attempt region is not pending
-   * or any associated label has not been marked
+   * @throws AttemptRegionNotPendingException if the attempt region is not pending
+   * @throws InvalidArgumentException if any associated label has not been marked
    */
   public void completeAttemptRegion(int regionIndex) {
     attemptRegions.complete(regionIndex);
@@ -301,18 +303,14 @@ public final class BytecodeBuilder {
    * </p>
    *
    * @return the resolved bytecode program
-   *
-   * @throws InvalidArgumentException if the program contains unresolved
-   * functions or attempt regions, if a referenced label remains unresolved,
-   * or if no entry function has been defined
+   * @throws UnresolvedFunctionsException if the program contains unresolved functions
+   * @throws UnresolvedAttemptRegionsException if the program contains unresolved attempt regions
+   * @throws NoEntryFunctionDefinedException if no entry function has been defined
    */
   public BytecodeProgram build() {
-    if (functions.hasPendingFunctions())
-      throw new InvalidArgumentException("functions", "There are unresolved functions");
-    if (attemptRegions.hasPendingRegions())
-      throw new InvalidArgumentException("attemptRegions", "There are unresolved attempt regions");
-    if (entryFunction == null)
-      throw new InvalidArgumentException("entryFunction", "No entry function has been defined");
+    if (functions.hasPendingFunctions()) throw new UnresolvedFunctionsException();
+    if (attemptRegions.hasPendingRegions()) throw new UnresolvedAttemptRegionsException();
+    if (entryFunction == null) throw new NoEntryFunctionDefinedException();
     List<Instruction<? extends IOpCode>> resolved = new ArrayList<>(instructions);
     resolveLabels(resolved);
     return new BytecodeProgram(
@@ -320,11 +318,17 @@ public final class BytecodeBuilder {
     );
   }
 
+  /**
+   * Resolves symbolic label references to concrete instruction offsets.
+   *
+   * @param instructions the modifiable list of instructions being resolved
+   * @throws UnmarkedLabelException if a referenced label was never marked
+   */
   private void resolveLabels(List<Instruction<? extends IOpCode>> instructions) {
     for (Map.Entry<Integer, Label> entry : labelReferences.entrySet()) {
       int instructionIndex = entry.getKey();
       Label label = entry.getValue();
-      if (!label.isMarked()) throw new InvalidArgumentException("label", "Label was referenced but never marked");
+      if (!label.isMarked()) throw new UnmarkedLabelException();
       Instruction<? extends IOpCode> instruction = instructions.get(instructionIndex);
       instructions.set(instructionIndex, instruction.withOperand(0, label.position()));
     }

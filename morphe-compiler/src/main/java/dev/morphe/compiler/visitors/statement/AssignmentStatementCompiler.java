@@ -12,19 +12,37 @@ import dev.morphe.bytecode.instructions.opcodes.*;
 import dev.morphe.compiler.context.CompilerFunctionContext;
 import dev.morphe.compiler.operator.ArithmeticOpCodeResolver;
 import dev.morphe.compiler.visitors.CompilerDispatch;
+import dev.morphe.semantic.exception.statement.InvalidAssignmentTargetException;
 import dev.morphe.semantic.symbol.Symbol;
 
+/**
+ * Compiles assignment statements into bytecode instructions,
+ * handling simple and compound assignments across variables, array elements, and composite fields.
+ */
 public final class AssignmentStatementCompiler {
 
+  /**
+   * Compiles the specified assignment statement within the given function context,
+   * routing between simple and compound assignment compilation depending on the operator.
+   *
+   * @param statement the assignment statement to compile
+   * @param context the function compilation context
+   * @return {@code null} upon successful compilation
+   * @throws InvalidAssignmentTargetException if the assignment target expression is invalid
+   */
   public Void compile(AssignmentStatement statement, CompilerFunctionContext context) {
-    if (statement.operator() == AssignmentOperator.ASSIGN) {
-      compileSimple(statement, context);
-    } else {
-      compileCompound(statement, context);
-    }
+    if (statement.operator() == AssignmentOperator.ASSIGN) compileSimple(statement, context);
+    else compileCompound(statement, context);
     return null;
   }
 
+  /**
+   * Compiles simple assignment statements for variables, array accesses, and field accesses.
+   *
+   * @param statement the assignment statement to compile
+   * @param context the function compilation context
+   * @throws InvalidAssignmentTargetException if the assignment target expression is invalid
+   */
   private void compileSimple(AssignmentStatement statement, CompilerFunctionContext context) {
     CompilerDispatch dispatch = context.compiler().dispatch();
     IExpression target = statement.target();
@@ -53,9 +71,16 @@ public final class AssignmentStatementCompiler {
       builder.emit(CompositeOpCode.SET_FIELD, fieldIndex);
       return;
     }
-    throw invalidTarget(target);
+    throw new InvalidAssignmentTargetException(target.getClass().getSimpleName());
   }
 
+  /**
+   * Compiles compound assignment statements by delegating to target-specific compound compilation handlers.
+   *
+   * @param statement the compound assignment statement to compile
+   * @param context the function compilation context
+   * @throws InvalidAssignmentTargetException if the assignment target expression is invalid
+   */
   private void compileCompound(AssignmentStatement statement, CompilerFunctionContext context) {
     IExpression target = statement.target();
     if (target instanceof VariableExpression) {
@@ -70,9 +95,15 @@ public final class AssignmentStatementCompiler {
       compileFieldCompound(access, statement, context);
       return;
     }
-    throw invalidTarget(target);
+    throw new InvalidAssignmentTargetException(target.getClass().getSimpleName());
   }
 
+  /**
+   * Compiles compound assignments targeting local variables.
+   *
+   * @param statement the assignment statement
+   * @param context the function compilation context
+   */
   private void compileVariableCompound(AssignmentStatement statement,
                                        CompilerFunctionContext context) {
     CompilerDispatch dispatch = context.compiler().dispatch();
@@ -84,6 +115,13 @@ public final class AssignmentStatementCompiler {
     builder.emit(ScopeOpCode.STORE, context.slot(symbol));
   }
 
+  /**
+   * Compiles compound assignments targeting array elements.
+   *
+   * @param access the array access expression target
+   * @param statement the assignment statement
+   * @param context the function compilation context
+   */
   private void compileArrayCompound(ArrayAccessExpression access, AssignmentStatement statement, CompilerFunctionContext context) {
     CompilerDispatch dispatch = context.compiler().dispatch();
     BytecodeBuilder builder = context.compiler().builder();
@@ -96,6 +134,13 @@ public final class AssignmentStatementCompiler {
     builder.emit(ArrayOpCode.ARRAY_SET);
   }
 
+  /**
+   * Compiles compound assignments targeting composite fields.
+   *
+   * @param access the field access expression target
+   * @param statement the assignment statement
+   * @param context the function compilation context
+   */
   private void compileFieldCompound(FieldAccessExpression access, AssignmentStatement statement,
                                     CompilerFunctionContext context) {
     CompilerDispatch dispatch = context.compiler().dispatch();
@@ -107,9 +152,5 @@ public final class AssignmentStatementCompiler {
     statement.value().accept(dispatch.expressions(), context);
     builder.emit(ArithmeticOpCodeResolver.resolve(statement.operator()));
     builder.emit(CompositeOpCode.SET_FIELD, fieldIndex);
-  }
-
-  private IllegalStateException invalidTarget(IExpression target) {
-    return new IllegalStateException("Invalid assignment target: " + target.getClass().getSimpleName());
   }
 }

@@ -25,7 +25,14 @@ import java.util.Arrays;
  */
 public final class Instruction<T extends IOpCode> {
 
+  /**
+   * The opcode that defines the operation performed by this instruction.
+   */
   private final T opcode;
+
+  /**
+   * The defensive copy array storing the integer operands for this instruction.
+   */
   private final int[] operands;
 
   /**
@@ -33,11 +40,8 @@ public final class Instruction<T extends IOpCode> {
    *
    * @param opcode the opcode that identifies the operation
    * @param operands the operands associated with the instruction
-   *
-   * @throws NullArgumentException if {@code opcode} or {@code operands}
-   * is {@code null}
-   * @throws InvalidArgumentException if the number of operands does not
-   * match the opcode's expected operand count
+   * @throws NullArgumentException if {@code opcode} or {@code operands} is {@code null}
+   * @throws InvalidArgumentException if the number of operands does not match the opcode's expected operand count
    */
   public Instruction(T opcode, int... operands) {
     if (opcode == null) throw new NullArgumentException("opcode");
@@ -46,7 +50,7 @@ public final class Instruction<T extends IOpCode> {
     int expectedOperands = opcode.operandCount();
     if (safeOperands.length != expectedOperands) throw new InvalidArgumentException(
         "operands", String.format(
-            "%s expects %d operands, but received %d", opcode, expectedOperands, safeOperands.length
+        "%s expects %d operands, but received %d", opcode, expectedOperands, safeOperands.length
     ));
     this.opcode = opcode;
     this.operands = safeOperands;
@@ -75,7 +79,6 @@ public final class Instruction<T extends IOpCode> {
    *
    * @param index the operand index
    * @return the operand value
-   *
    * @throws InvalidIndexException if the index is invalid
    */
   public int operand(int index) {
@@ -89,7 +92,6 @@ public final class Instruction<T extends IOpCode> {
    * @param index the operand index to replace
    * @param value the new operand value
    * @return a new instruction with the updated operand
-   *
    * @throws InvalidIndexException if the index is invalid
    */
   public Instruction<T> withOperand(int index, int value) {
@@ -123,6 +125,12 @@ public final class Instruction<T extends IOpCode> {
     return result;
   }
 
+  /**
+   * Validates that the specified operand index is within bounds.
+   *
+   * @param index the operand index to validate
+   * @throws InvalidIndexException if the index is out of bounds
+   */
   private void validateOperandIndex(int index) {
     if (index < 0 || index >= operands.length) throw new InvalidIndexException("operand array", index, operands.length);
   }

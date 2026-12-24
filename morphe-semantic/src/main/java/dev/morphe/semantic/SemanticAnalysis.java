@@ -12,36 +12,28 @@ import dev.morphe.semantic.symbol.SymbolKind;
 import dev.morphe.semantic.visitors.context.SemanticContext;
 
 /**
- * Entry point for semantic analysis of a Morphe compilation unit.
- *
- * <p>This class provides the public API for semantic analysis and hides
- * the internal visitors and semantic context used during traversal.</p>
- *
- * <p>A successful analysis completes normally and guarantees that the
- * compilation unit satisfies the semantic rules checked by this phase.
- * Any semantic violation is reported by throwing a corresponding
- * {@code SemanticException}.</p>
+ * Entry point for semantic analysis of a Morphe compilation unit,
+ * providing public APIs and managing semantic context and visitors.
  */
 public final class SemanticAnalysis {
 
+  /** The core semantic analyzer coordinating expression, statement, and pattern visitors. */
   private final SemanticAnalyzer analyzer;
 
   /**
-   * Creates a semantic analysis service.
+   * Creates a new semantic analysis service.
    */
   public SemanticAnalysis() {
     this.analyzer = new SemanticAnalyzer();
   }
 
   /**
-   * Analyzes a compilation unit.
-   *
-   * <p>The compilation unit itself is not modified. The analysis operates
-   * using a new semantic context for the duration of the analysis.</p>
+   * Analyzes the specified compilation unit, validating semantic rules and returning the resulting context.
    *
    * @param compilationUnit the compilation unit to analyze
-   * @throws NullSemanticArgumentException if {@code compilationUnit} is null
-   * @throws SemanticException if a semantic error is detected
+   * @return the semantic context populated during analysis
+   * @throws NullSemanticArgumentException if {@code compilationUnit} is {@code null}
+   * @throws SemanticException if a semantic violation is detected
    */
   public SemanticContext analyze(CompilationUnit compilationUnit) {
     if (compilationUnit == null) throw new NullSemanticArgumentException("compilationUnit");

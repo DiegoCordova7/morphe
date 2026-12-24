@@ -29,7 +29,14 @@ import dev.morphe.ast.visitor.IStatementVisitor;
  */
 public final class ExpressionStatement implements IStatement {
 
+  /**
+   * The source range corresponding to this expression statement in the source code.
+   */
   private final SourceRange range;
+
+  /**
+   * The expression evaluated by this expression statement.
+   */
   private final IExpression expression;
 
   /**

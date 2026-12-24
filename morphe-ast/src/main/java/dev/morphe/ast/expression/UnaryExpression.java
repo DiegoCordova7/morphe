@@ -19,8 +19,19 @@ import dev.morphe.ast.visitor.IExpressionVisitor;
  */
 public final class UnaryExpression implements IExpression {
 
+  /**
+   * The source range corresponding to this unary expression in the source code.
+   */
   private final SourceRange range;
+
+  /**
+   * The unary operator applied to the operand.
+   */
   private final UnaryOperator operator;
+
+  /**
+   * The expression operand upon which the unary operator is applied.
+   */
   private final IExpression operand;
 
   /**

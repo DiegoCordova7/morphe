@@ -13,7 +13,14 @@ import java.util.Objects;
  */
 public final class AnonymousCompositeType implements IASTType {
 
+  /**
+   * The list of composite fields defining this anonymous composite type.
+   */
   private final List<CompositeType.CompositeField> fields;
+
+  /**
+   * A flag indicating whether this anonymous composite type is immutable.
+   */
   private final boolean immutable;
 
   /**

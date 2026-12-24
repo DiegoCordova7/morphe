@@ -31,8 +31,19 @@ import java.util.Objects;
  */
 public final class CompositePattern implements IPattern {
 
+  /**
+   * The source range corresponding to this composite pattern in the source code.
+   */
   private final SourceRange range;
+
+  /**
+   * The name of the composite type being matched by this pattern.
+   */
   private final String typeName;
+
+  /**
+   * The immutable list of field patterns associated with this composite pattern.
+   */
   private final List<FieldPattern> fields;
 
   /**

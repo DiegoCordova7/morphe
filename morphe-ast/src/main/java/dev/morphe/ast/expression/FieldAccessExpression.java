@@ -20,8 +20,19 @@ import dev.morphe.ast.visitor.IExpressionVisitor;
  */
 public final class FieldAccessExpression implements IExpression {
 
+  /**
+   * The source range corresponding to this field access expression in the source code.
+   */
   private final SourceRange range;
+
+  /**
+   * The expression evaluating to the target whose field is being accessed.
+   */
   private final IExpression target;
+
+  /**
+   * The name of the field being accessed.
+   */
   private final String field;
 
   /**

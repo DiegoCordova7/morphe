@@ -54,7 +54,7 @@ public final class TypeParser extends AbstractParser {
    *
    * @return the parsed AST type
    * @throws UnexpectedTokenException if the current token does not start
-   *     a valid type
+   *         a valid type
    */
   public IASTType parse() {
     boolean immutable = cursor.match(OperatorTokenKind.IMMUTABLE);
@@ -82,6 +82,7 @@ public final class TypeParser extends AbstractParser {
     if (cursor.check(ErrorTokenKind.MODULO_BY_ZERO)) return consumeErrorType(ErrorKind.MODULO_BY_ZERO);
     if (cursor.check(ErrorTokenKind.INVALID_ARRAY_INDEX)) return consumeErrorType(ErrorKind.INVALID_ARRAY_INDEX);
     if (cursor.check(PunctuationTokenKind.LEFT_BRACE)) return parseAnonymousCompositeType();
+    if (cursor.check(PunctuationTokenKind.LEFT_PAREN)) return parseFunctionType();
     if (cursor.check(IdentifierTokenKind.IDENTIFIER)) return parseNamedType();
     throw new UnexpectedTokenException(cursor.current());
   }
@@ -129,7 +130,7 @@ public final class TypeParser extends AbstractParser {
    * @param type the base type from which array nesting begins
    * @return the resulting AST type
    * @throws UnexpectedTokenException if an opening bracket is not followed
-   *     by a closing bracket
+   *         by a closing bracket
    */
   private IASTType parseArrayType(IASTType type) {
     while (cursor.check(PunctuationTokenKind.LEFT_BRACKET)) {
@@ -162,5 +163,27 @@ public final class TypeParser extends AbstractParser {
     }
     cursor.advance();
     return new AnonymousCompositeType(fields);
+  }
+
+  /**
+   * Parses a function type definition.
+   *
+   * <p>Expects an opening parenthesis, an optional comma-separated list of parameter types,
+   * a closing parenthesis, an arrow operator, and a return type.</p>
+   *
+   * @return the constructed {@link FunctionType} node
+   * @throws UnexpectedTokenException if the function type syntax is malformed
+   */
+  private IASTType parseFunctionType() {
+    cursor.advance();
+    List<IASTType> parameterTypes = new ArrayList<>();
+    if (!cursor.check(PunctuationTokenKind.RIGHT_PAREN)) {
+      do parameterTypes.add(parse());
+      while (cursor.match(PunctuationTokenKind.COMMA));
+    }
+    consume(PunctuationTokenKind.RIGHT_PAREN);
+    consume(OperatorTokenKind.ARROW);
+    IASTType returnType = parse();
+    return new FunctionType(parameterTypes, returnType);
   }
 }

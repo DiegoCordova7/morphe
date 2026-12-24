@@ -17,6 +17,7 @@ class TypeKindTest {
             TypeKind.ARRAY,
             TypeKind.COMPOSITE,
             TypeKind.NULL,
+            TypeKind.TRAIT,
             TypeKind.FUNCTION
         },
         TypeKind.values()

@@ -20,8 +20,19 @@ import dev.morphe.runtime.environment.ClosureEnvironment;
  */
 public final class CallFrame {
 
+  /**
+   * The bytecode address to resume execution after returning from this frame.
+   */
   private final int returnAddress;
+
+  /**
+   * The closure environment associated with this function invocation.
+   */
   private final ClosureEnvironment environment;
+
+  /**
+   * The current active lexical scope of this frame.
+   */
   private Scope scope;
 
   /**
@@ -47,6 +58,15 @@ public final class CallFrame {
   public record Snapshot(Scope scope, Scope.Snapshot scopeState,
                          ClosureEnvironment environment, ClosureEnvironment.Snapshot environmentState) {
 
+    /**
+     * Creates a new snapshot instance, validating that none of the components are null.
+     *
+     * @param scope the original active scope
+     * @param scopeState the captured state of the active scope
+     * @param environment the closure environment associated with the frame
+     * @param environmentState the captured state of the closure environment
+     * @throws NullArgumentException if any of the components is {@code null}
+     */
     public Snapshot {
       if (scope == null) throw new NullArgumentException("scope");
       if (scopeState == null) throw new NullArgumentException("scopeState");
@@ -106,6 +126,11 @@ public final class CallFrame {
     this.scope = scope;
   }
 
+  /**
+   * Returns the closure environment associated with this call frame.
+   *
+   * @return the closure environment
+   */
   public ClosureEnvironment environment() {
     return environment;
   }

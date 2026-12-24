@@ -21,7 +21,14 @@ import java.util.Objects;
  */
 public final class OrPattern implements IPattern {
 
+  /**
+   * The source range corresponding to this or-pattern in the source code.
+   */
   private final SourceRange range;
+
+  /**
+   * The immutable list of alternative patterns evaluated in this or-pattern.
+   */
   private final List<IPattern> patterns;
 
   /**

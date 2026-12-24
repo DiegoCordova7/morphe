@@ -24,8 +24,16 @@ public enum ErrorTokenKind implements ITokenKind {
    */
   INVALID_ARRAY_INDEX("InvalidArrayIndex");
 
+  /**
+   * The source lexeme associated with this error kind.
+   */
   private final String lexeme;
 
+  /**
+   * Constructs a new error token kind with the specified lexeme.
+   *
+   * @param lexeme the source lexeme associated with the error kind
+   */
   ErrorTokenKind(String lexeme) {
     this.lexeme = lexeme;
   }

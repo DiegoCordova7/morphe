@@ -27,6 +27,7 @@ import static dev.morphe.semantic.visitors.validator.SemanticArgumentValidator.v
  */
 public final class MatchExpressionAnalyzer {
 
+  /** The shared semantic expression visitor used to analyze values and case results. */
   private final SemanticExpressionVisitor expressionVisitor;
 
   /**

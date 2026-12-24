@@ -33,13 +33,19 @@ public enum PunctuationTokenKind implements ITokenKind {
   /** Type or declaration separator. */
   COLON(":"),
 
-  /**
-   * Field access operator.
-   */
+  /** Field access operator. */
   DOT(".");
 
+  /**
+   * The source-level representation of this punctuation token.
+   */
   private final String lexeme;
 
+  /**
+   * Constructs a new punctuation token kind with the specified lexeme.
+   *
+   * @param lexeme the source-level representation of the punctuation token
+   */
   PunctuationTokenKind(String lexeme) {
     this.lexeme = lexeme;
   }
@@ -49,6 +55,7 @@ public enum PunctuationTokenKind implements ITokenKind {
    *
    * @return the punctuation lexeme
    */
+  @Override
   public String lexeme() {
     return lexeme;
   }

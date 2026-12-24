@@ -31,6 +31,7 @@ import dev.morphe.semantic.visitors.context.SemanticContext;
  */
 public final class UnaryExpressionAnalyzer {
 
+  /** The expression visitor used to recursively analyze the operand. */
   private final SemanticExpressionVisitor visitor;
 
   /**

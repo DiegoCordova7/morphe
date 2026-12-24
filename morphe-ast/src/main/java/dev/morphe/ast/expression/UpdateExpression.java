@@ -19,8 +19,19 @@ import dev.morphe.ast.visitor.IExpressionVisitor;
  */
 public final class UpdateExpression implements IExpression {
 
+  /**
+   * The source range corresponding to this update expression in the source code.
+   */
   private final SourceRange range;
+
+  /**
+   * The expression operand being updated.
+   */
   private final IExpression operand;
+
+  /**
+   * The update operator applied to the operand.
+   */
   private final UpdateOperator operator;
 
   /**

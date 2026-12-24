@@ -64,6 +64,14 @@ public final class CompositePatternAnalyzer {
     return null;
   }
 
+  /**
+   * Finds a composite field by its name within a composite type.
+   *
+   * @param type the composite type containing the fields
+   * @param name the name of the field to find
+   * @return the matching composite field
+   * @throws UnknownCompositeFieldException if the field does not exist in the composite type
+   */
   private CompositeType.CompositeField findField(CompositeType type, String name) {
     return type.fields()
         .stream()

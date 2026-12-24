@@ -6,6 +6,7 @@ import dev.morphe.bytecode.program.FunctionDefinition;
 import dev.morphe.runtime.environment.ClosureEnvironment;
 import dev.morphe.runtime.value.callable.FunctionValue;
 import dev.morphe.vm.VirtualMachine;
+import dev.morphe.vm.exception.argument.ArgumentCountMismatchException;
 import dev.morphe.vm.exception.internal.call.RootFrameReturnException;
 import dev.morphe.vm.scope.CallFrame;
 import dev.morphe.vm.scope.Scope;
@@ -13,16 +14,14 @@ import dev.morphe.vm.scope.Scope;
 /**
  * Provides operations related to function invocation, closure creation,
  * and function return.
- *
  * <p>
- * These operations implement the runtime semantics of call-related
+ *  These operations implement the runtime semantics of call-related
  * bytecode instructions. They are responsible for creating and destroying
  * {@link CallFrame call frames}, managing function-local scopes,
  * creating closure environments, and updating the instruction pointer.
  * </p>
- *
  * <p>
- * Function definitions are resolved through the
+ *  Function definitions are resolved through the
  * {@link BytecodeProgram} function table.
  * </p>
  */
@@ -37,14 +36,13 @@ public final class CallOperations {
    * Invokes a function referenced by a function identifier.
    *
    * <p>
-   * The function definition is resolved from the program function table.
+   *    The function definition is resolved from the program function table.
    * A new call frame is created with an empty closure environment because
    * the function is invoked directly and does not carry a captured
    * environment.
    * </p>
-   *
    * <p>
-   * Arguments are consumed from the operand stack in reverse order and
+   *    Arguments are consumed from the operand stack in reverse order and
    * bound to the function's parameter slots.
    * </p>
    *
@@ -52,30 +50,21 @@ public final class CallOperations {
    * @param program the program containing the function definitions
    * @param functionIndex the index of the function to invoke
    * @param argumentCount the number of arguments supplied by the caller
-   *
-   * @throws IllegalArgumentException if the argument count does not match
-   *     the function parameter count
+   * @throws ArgumentCountMismatchException if the argument count does not match
+   * the function parameter count
    */
   public static void call(VirtualMachine vm, BytecodeProgram program, int functionIndex, int argumentCount) {
     FunctionDefinition definition = program.functionAt(functionIndex);
     int parameterCount = definition.type().parameterTypes().size();
-    if (argumentCount != parameterCount)
-      throw new IllegalArgumentException("Expected " + parameterCount + " arguments but received " + argumentCount);
-    int returnAddress = vm.instructionPointer() + 1;
-    CallFrame frame = new CallFrame(returnAddress, new Scope(null), new ClosureEnvironment());
-    vm.context().callStack().push(frame);
-    for (int slot = argumentCount - 1; slot >= 0; slot--) {
-      ScopeOperations.declare(vm.context().allocator(), frame.scope(), slot);
-      ScopeOperations.store(vm.context().stack(), vm.context().memory(), frame.scope(), slot);
-    }
-    vm.jumpTo(definition.entryPoint());
+    if (argumentCount != parameterCount) throw new ArgumentCountMismatchException(parameterCount, argumentCount);
+    call(vm, definition, new ClosureEnvironment());
   }
 
   /**
    * Invokes a function value from the operand stack.
    *
    * <p>
-   * The function value is removed from the operand stack. Its function
+   *    The function value is removed from the operand stack. Its function
    * identifier and captured environment are used to create the new call frame.
    * </p>
    *
@@ -84,27 +73,26 @@ public final class CallOperations {
    */
   public static void callValue(VirtualMachine vm, BytecodeProgram program) {
     FunctionValue function = (FunctionValue) vm.context().stack().pop();
-    call(vm, program, function.functionId(), function);
+    FunctionDefinition definition = program.functionAt(function.functionId());
+    call(vm, definition, function.environment());
   }
 
   /**
-   * Invokes a function value using its captured environment.
-   *
-   * <p>
-   * The captured environment is assigned directly to the new call frame,
-   * preserving access to the variables captured by the function.
-   * </p>
+   * Common invocation logic for both direct calls and closures/lambdas.
    *
    * @param vm the virtual machine performing the invocation
-   * @param program the program containing the function definition
-   * @param functionIndex the index of the function to invoke
-   * @param function the function value being invoked
+   * @param definition the definition of the function being invoked
+   * @param environment the closure environment to attach to the call frame
    */
-  private static void call(VirtualMachine vm, BytecodeProgram program, int functionIndex, FunctionValue function) {
-    FunctionDefinition definition = program.functionAt(functionIndex);
+  private static void call(VirtualMachine vm, FunctionDefinition definition, ClosureEnvironment environment) {
+    int parameterCount = definition.type().parameterTypes().size();
     int returnAddress = vm.instructionPointer() + 1;
-    CallFrame frame = new CallFrame(returnAddress, new Scope(null), function.environment());
+    CallFrame frame = new CallFrame(returnAddress, new Scope(null), environment);
     vm.context().callStack().push(frame);
+    for (int slot = parameterCount - 1; slot >= 0; slot--) {
+      ScopeOperations.declare(vm.context().allocator(), frame.scope(), slot);
+      ScopeOperations.store(vm.context().stack(), vm.context().memory(), frame.scope(), slot);
+    }
     vm.jumpTo(definition.entryPoint());
   }
 
@@ -112,7 +100,7 @@ public final class CallOperations {
    * Creates a closure for the specified function.
    *
    * <p>
-   * The function's capture definitions are resolved against the current
+   *    The function's capture definitions are resolved against the current
    * call frame. Captured variables are stored by reference in the resulting
    * closure environment.
    * </p>
@@ -137,17 +125,15 @@ public final class CallOperations {
    * Returns from the current function.
    *
    * <p>
-   * The current {@link CallFrame} is removed from the call stack and
+   *    The current {@link CallFrame} is removed from the call stack and
    * execution resumes at its stored return address.
    * </p>
-   *
    * <p>
-   * Returning from the root call frame is not permitted because it does not
+   *    Returning from the root call frame is not permitted because it does not
    * represent a function invocation and therefore has no caller to resume.
    * </p>
    *
    * @param vm the virtual machine performing the return
-   *
    * @throws RootFrameReturnException if the current call frame is the root
    *     frame of the virtual machine
    */

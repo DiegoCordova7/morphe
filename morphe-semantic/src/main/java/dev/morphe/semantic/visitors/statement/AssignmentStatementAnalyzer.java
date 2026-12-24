@@ -28,6 +28,7 @@ import static dev.morphe.semantic.visitors.validator.SemanticArgumentValidator.v
  */
 public final class AssignmentStatementAnalyzer {
 
+  /** The binary operation resolver used to evaluate compound assignment operators. */
   private final BinaryOperationResolver operationResolver = new BinaryOperationResolver();
 
   /**
@@ -37,7 +38,8 @@ public final class AssignmentStatementAnalyzer {
    * @param context the shared semantic analysis context
    * @param visitor the shared expression visitor used to analyze the target
    *     and assigned value
-   * @return a statement result indicating whether the statement always returns (always {@code false})   * @throws NullSemanticArgumentException if {@code statement},
+   * @return a statement result indicating whether the statement always returns (always {@code false})
+   * @throws NullSemanticArgumentException if {@code statement},
    *     {@code context}, or {@code visitor} is null
    * @throws InvalidAssignmentTargetException if the target is not assignable
    * @throws IncompatibleTypesException if the assigned value is incompatible
@@ -46,7 +48,7 @@ public final class AssignmentStatementAnalyzer {
   public StatementResult analyze(AssignmentStatement statement, SemanticContext context, SemanticExpressionVisitor visitor) {
     validateArguments(statement, "statement", context);
     ExpressionResult target = statement.target().accept(visitor, context);
-    if (!target.assignable()) throw new InvalidAssignmentTargetException(statement.target());
+    if (!target.mutable()) throw new InvalidAssignmentTargetException(statement.target());
     if (statement.target() instanceof VariableExpression) context.symbol(statement, context.symbol(statement.target()));
     IASTType targetType = target.type();
     IASTType valueType = statement.value().accept(visitor, context).type();
@@ -58,11 +60,28 @@ public final class AssignmentStatementAnalyzer {
     return new StatementResult(false);
   }
 
+  /**
+   * Validates that the assigned value type is compatible with a simple assignment target type.
+   *
+   * @param targetType the declared type of the assignment target
+   * @param valueType the resolved type of the assigned value expression
+   * @param context the semantic analysis context containing type compatibility checkers
+   * @throws IncompatibleTypesException if the value type is not compatible with the target type
+   */
   private void validateAssignment(IASTType targetType, IASTType valueType, SemanticContext context) {
     if (!context.checker().areCompatible(valueType, targetType))
       throw new IncompatibleTypesException(targetType, valueType);
   }
 
+  /**
+   * Validates a compound assignment operation, resolving the resulting binary operation type and checking compatibility.
+   *
+   * @param operator the compound assignment operator being applied
+   * @param targetType the declared type of the assignment target
+   * @param valueType the resolved type of the assigned value expression
+   * @param context the semantic analysis context containing type checkers and resolvers
+   * @throws IncompatibleTypesException if the value type is incompatible with the target type
+   */
   private void validateCompoundAssignment(AssignmentOperator operator, IASTType targetType,
                                           IASTType valueType, SemanticContext context) {
     BinaryOperator binaryOperator = switch (operator) {

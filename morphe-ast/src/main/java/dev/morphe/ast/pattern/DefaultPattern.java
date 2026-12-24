@@ -15,6 +15,9 @@ import dev.morphe.ast.visitor.IPatternVisitor;
  */
 public final class DefaultPattern implements IPattern {
 
+  /**
+   * The source range corresponding to this default pattern in the source code.
+   */
   private final SourceRange range;
 
   /**

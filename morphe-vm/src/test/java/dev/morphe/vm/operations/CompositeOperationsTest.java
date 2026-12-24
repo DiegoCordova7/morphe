@@ -2,6 +2,7 @@ package dev.morphe.vm.operations;
 
 import dev.morphe.bytecode.type.CompositeBytecodeType;
 import dev.morphe.bytecode.type.PrimitiveBytecodeType;
+import dev.morphe.bytecode.type.TraitBytecodeType;
 import dev.morphe.runtime.value.IValue;
 import dev.morphe.runtime.value.composite.CompositeValue;
 import dev.morphe.runtime.value.primitive.StringValue;
@@ -10,11 +11,6 @@ import dev.morphe.runtime.value.reference.ReferenceValue;
 import dev.morphe.vm.ExecutionContext;
 import dev.morphe.vm.exception.internal.composite.InvalidCompositeReferenceException;
 import dev.morphe.runtime.exception.type.TypeMismatchException;
-import dev.morphe.vm.memory.Heap;
-import dev.morphe.vm.memory.Memory;
-import dev.morphe.vm.memory.MemoryAllocator;
-import dev.morphe.vm.scope.CallStack;
-import dev.morphe.vm.stack.ValueStack;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -27,8 +23,7 @@ class CompositeOperationsTest {
   void shouldCreateCompositeAndAllocateItInHeap() {
     ExecutionContext context = new ExecutionContext();
     CompositeBytecodeType type = new CompositeBytecodeType(
-        "Person",
-        List.of(
+        "Person", List.of(
             new CompositeBytecodeType.CompositeBytecodeField("name", PrimitiveBytecodeType.STRING),
             new CompositeBytecodeType.CompositeBytecodeField("age", PrimitiveBytecodeType.INTEGER)
         )
@@ -47,8 +42,7 @@ class CompositeOperationsTest {
   void shouldCreateCompositeUsingCorrectStackOrder() {
     ExecutionContext context = new ExecutionContext();
     CompositeBytecodeType type = new CompositeBytecodeType(
-        "Person",
-        List.of(
+        "Person", List.of(
             new CompositeBytecodeType.CompositeBytecodeField("name", PrimitiveBytecodeType.STRING),
             new CompositeBytecodeType.CompositeBytecodeField("age", PrimitiveBytecodeType.INTEGER)
         )
@@ -65,8 +59,7 @@ class CompositeOperationsTest {
   void shouldConsumeFieldValuesFromStack() {
     ExecutionContext context = new ExecutionContext();
     CompositeBytecodeType type = new CompositeBytecodeType(
-        "Person",
-        List.of(
+        "Person", List.of(
             new CompositeBytecodeType.CompositeBytecodeField("name", PrimitiveBytecodeType.STRING),
             new CompositeBytecodeType.CompositeBytecodeField("age", PrimitiveBytecodeType.INTEGER)
         )
@@ -81,8 +74,7 @@ class CompositeOperationsTest {
   void shouldGetCompositeField() {
     ExecutionContext context = new ExecutionContext();
     CompositeBytecodeType type = new CompositeBytecodeType(
-        "Person",
-        List.of(
+        "Person", List.of(
             new CompositeBytecodeType.CompositeBytecodeField("name", PrimitiveBytecodeType.STRING)
         )
     );
@@ -96,8 +88,7 @@ class CompositeOperationsTest {
   void shouldSetCompositeField() {
     ExecutionContext context = new ExecutionContext();
     CompositeBytecodeType type = new CompositeBytecodeType(
-        "Person",
-        List.of(
+        "Person", List.of(
             new CompositeBytecodeType.CompositeBytecodeField("name", PrimitiveBytecodeType.STRING)
         )
     );
@@ -111,8 +102,7 @@ class CompositeOperationsTest {
   void shouldRejectInvalidFieldTypeDuringCreation() {
     ExecutionContext context = new ExecutionContext();
     CompositeBytecodeType type = new CompositeBytecodeType(
-        "Person",
-        List.of(
+        "Person", List.of(
             new CompositeBytecodeType.CompositeBytecodeField("age", PrimitiveBytecodeType.INTEGER)
         )
     );
@@ -124,8 +114,7 @@ class CompositeOperationsTest {
   void shouldRejectInvalidFieldTypeDuringAssignment() {
     ExecutionContext context = new ExecutionContext();
     CompositeBytecodeType type = new CompositeBytecodeType(
-        "Person",
-        List.of(
+        "Person", List.of(
             new CompositeBytecodeType.CompositeBytecodeField("age", PrimitiveBytecodeType.INTEGER)
         )
     );
@@ -160,8 +149,7 @@ class CompositeOperationsTest {
   void shouldAllowUpdatingFieldWithCompatibleValue() {
     ExecutionContext context = new ExecutionContext();
     CompositeBytecodeType type = new CompositeBytecodeType(
-        "Person",
-        List.of(
+        "Person", List.of(
             new CompositeBytecodeType.CompositeBytecodeField("age", PrimitiveBytecodeType.INTEGER)
         )
     );
@@ -169,5 +157,86 @@ class CompositeOperationsTest {
     ReferenceValue reference = CompositeOperations.create(context, type);
     CompositeOperations.set(context, reference, "age", new IntegerValue(30));
     assertEquals(new IntegerValue(30), CompositeOperations.get(context, reference, "age"));
+  }
+
+  @Test
+  void shouldMatchCompatibleCompositeShapes() {
+    ExecutionContext context = new ExecutionContext();
+    CompositeBytecodeType typeA = new CompositeBytecodeType(
+        "A", List.of(new CompositeBytecodeType.CompositeBytecodeField("id", PrimitiveBytecodeType.INTEGER))
+    );
+    CompositeBytecodeType typeB = new CompositeBytecodeType(
+        "B", List.of(new CompositeBytecodeType.CompositeBytecodeField("id", PrimitiveBytecodeType.INTEGER))
+    );
+    context.stack().push(new IntegerValue(10));
+    ReferenceValue refA = CompositeOperations.create(context, typeA);
+    context.stack().push(new IntegerValue(10));
+    ReferenceValue refB = CompositeOperations.create(context, typeB);
+    assertTrue(CompositeOperations.match(context, refA, refB));
+  }
+
+  @Test
+  void shouldRejectMatchWithInvalidReferences() {
+    ExecutionContext context = new ExecutionContext();
+    int addr = context.heap().allocate(new StringValue("not composite"));
+    ReferenceValue invalidRef = new ReferenceValue(addr);
+    CompositeBytecodeType type = new CompositeBytecodeType(
+        "A", List.of(new CompositeBytecodeType.CompositeBytecodeField("id", PrimitiveBytecodeType.INTEGER))
+    );
+    context.stack().push(new IntegerValue(10));
+    ReferenceValue validRef = CompositeOperations.create(context, type);
+    assertThrows(InvalidCompositeReferenceException.class, () -> CompositeOperations.match(context, invalidRef, validRef));
+    assertThrows(InvalidCompositeReferenceException.class, () -> CompositeOperations.match(context, validRef, invalidRef));
+  }
+
+  @Test
+  void shouldSatisfyTraitSuccessfully() {
+    ExecutionContext context = new ExecutionContext();
+    CompositeBytecodeType compositeType = new CompositeBytecodeType(
+        "User", List.of(
+            new CompositeBytecodeType.CompositeBytecodeField("name", PrimitiveBytecodeType.STRING),
+            new CompositeBytecodeType.CompositeBytecodeField("age", PrimitiveBytecodeType.INTEGER)
+        )
+    );
+    TraitBytecodeType traitType = new TraitBytecodeType(
+        "Named", List.of(
+            new TraitBytecodeType.TraitBytecodeField("name", PrimitiveBytecodeType.STRING)
+        )
+    );
+    context.stack().push(new StringValue("Diego"));
+    context.stack().push(new IntegerValue(21));
+    ReferenceValue reference = CompositeOperations.create(context, compositeType);
+    assertTrue(CompositeOperations.satisfiesTrait(context, reference, traitType));
+  }
+
+  @Test
+  void shouldRejectTraitSatisfactionWhenFieldIsMissing() {
+    ExecutionContext context = new ExecutionContext();
+    CompositeBytecodeType compositeType = new CompositeBytecodeType(
+        "Item", List.of(
+            new CompositeBytecodeType.CompositeBytecodeField("id", PrimitiveBytecodeType.INTEGER)
+        )
+    );
+    TraitBytecodeType traitType = new TraitBytecodeType(
+        "Named", List.of(
+            new TraitBytecodeType.TraitBytecodeField("name", PrimitiveBytecodeType.STRING)
+        )
+    );
+    context.stack().push(new IntegerValue(1));
+    ReferenceValue reference = CompositeOperations.create(context, compositeType);
+    assertFalse(CompositeOperations.satisfiesTrait(context, reference, traitType));
+  }
+
+  @Test
+  void shouldRejectTraitSatisfactionWithInvalidReference() {
+    ExecutionContext context = new ExecutionContext();
+    int addr = context.heap().allocate(new StringValue("not composite"));
+    ReferenceValue invalidRef = new ReferenceValue(addr);
+    TraitBytecodeType traitType = new TraitBytecodeType(
+        "Named", List.of(
+            new TraitBytecodeType.TraitBytecodeField("name", PrimitiveBytecodeType.STRING)
+        )
+    );
+    assertThrows(InvalidCompositeReferenceException.class, () -> CompositeOperations.satisfiesTrait(context, invalidRef, traitType));
   }
 }

@@ -33,6 +33,7 @@ import static dev.morphe.semantic.visitors.validator.SemanticArgumentValidator.v
  */
 public final class AttemptExpressionAnalyzer {
 
+  /** Analyzer used to evaluate block statements and retrieve their resulting expression value. */
   private final BlockStatementAnalyzer blockStatement;
 
   /**
@@ -65,12 +66,10 @@ public final class AttemptExpressionAnalyzer {
     SemanticStatementVisitor statementVisitor = context.statementVisitor();
     ExpressionResult bodyResult = blockStatement.analyzeResult(expression.body(), context, expressionVisitor, statementVisitor);
     ExpressionResult fallbackResult = expression.fallback().accept(expressionVisitor, context);
-    if (!context.checker().areCompatible(bodyResult.type(), fallbackResult.type())) {
+    if (!context.checker().areCompatible(bodyResult.type(), fallbackResult.type()))
       throw new IncompatibleAttemptResultException(bodyResult.type(), fallbackResult.type());
-    }
-    for (AttemptExpression.ErrorHandler handler : expression.handlers()) {
+    for (AttemptExpression.ErrorHandler handler : expression.handlers())
       handler.action().accept(statementVisitor, context);
-    }
     return bodyResult;
   }
 }

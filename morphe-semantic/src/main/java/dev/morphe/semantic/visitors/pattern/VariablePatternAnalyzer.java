@@ -2,6 +2,9 @@ package dev.morphe.semantic.visitors.pattern;
 
 import dev.morphe.ast.pattern.VariablePattern;
 import dev.morphe.ast.type.IASTType;
+import dev.morphe.semantic.exception.argument.NullSemanticArgumentException;
+import dev.morphe.semantic.exception.pattern.IncompatiblePatternVariableTypeException;
+import dev.morphe.semantic.exception.pattern.InvalidPatternVariableException;
 import dev.morphe.semantic.symbol.Symbol;
 import dev.morphe.semantic.symbol.SymbolKind;
 import dev.morphe.semantic.visitors.context.SemanticContext;
@@ -20,13 +23,23 @@ import static dev.morphe.semantic.visitors.validator.SemanticArgumentValidator.v
  */
 public final class VariablePatternAnalyzer {
 
+  /**
+   * Analyzes a variable pattern within the given semantic context.
+   *
+   * @param pattern the variable pattern being analyzed
+   * @param context the shared semantic analysis context
+   * @return always {@code null}
+   * @throws NullSemanticArgumentException if {@code pattern} or {@code context} is {@code null}
+   * @throws InvalidPatternVariableException if the resolved symbol does not represent a variable
+   * @throws IncompatiblePatternVariableTypeException if the variable type does not match the expected pattern type
+   */
   public Void analyze(VariablePattern pattern, SemanticContext context) {
     validateArguments(pattern, "pattern", context);
     IASTType expectedType = context.expectedType();
+    if (context.symbols() == null) throw new InvalidPatternVariableException(pattern);
     Symbol symbol = context.symbols().resolve(pattern.name());
-    if (symbol.kind() != SymbolKind.VARIABLE)
-      throw new IllegalStateException("Pattern variable does not reference a variable: " + pattern.name());
-    if (symbol.type() != expectedType) throw new IllegalStateException("Pattern variable has incompatible type: " + pattern.name());
+    if (symbol == null || symbol.kind() != SymbolKind.VARIABLE) throw new InvalidPatternVariableException(pattern);
+    if (symbol.type() != expectedType) throw new IncompatiblePatternVariableTypeException(pattern);
     context.symbol(pattern, symbol);
     return null;
   }

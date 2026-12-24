@@ -16,9 +16,9 @@ import dev.morphe.ast.visitor.IStatementVisitor;
  * <p>For example:</p>
  *
  * <pre>{@code
- * Integer value;
- * Integer count = 10;
- * #Integer limit = 100;
+ * value : Integer;
+ * count : Integer = 10;
+ * limit : #Integer = 100;
  * }</pre>
  *
  * <p>The semantic validity of the declaration, including whether a
@@ -28,10 +28,29 @@ import dev.morphe.ast.visitor.IStatementVisitor;
  */
 public final class VariableDeclarationStatement implements IStatement {
 
+  /**
+   * The source range corresponding to this variable declaration statement in the source code.
+   */
   private final SourceRange range;
+
+  /**
+   * The name of the variable being declared.
+   */
   private final String name;
+
+  /**
+   * The type annotation associated with the declared variable.
+   */
   private final IASTType type;
+
+  /**
+   * A flag indicating whether the declared variable is immutable (constant).
+   */
   private final boolean constant;
+
+  /**
+   * The optional expression used to initialize the declared variable.
+   */
   private final IExpression initializer;
 
   /**

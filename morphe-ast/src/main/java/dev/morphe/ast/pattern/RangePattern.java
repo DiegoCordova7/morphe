@@ -20,8 +20,19 @@ import dev.morphe.ast.visitor.IPatternVisitor;
  */
 public final class RangePattern implements IPattern {
 
+  /**
+   * The source range corresponding to this range pattern in the source code.
+   */
   private final SourceRange range;
+
+  /**
+   * The pattern representing the start bound of this range pattern.
+   */
   private final IPattern start;
+
+  /**
+   * The pattern representing the end bound of this range pattern.
+   */
   private final IPattern end;
 
   /**

@@ -21,6 +21,7 @@ import dev.morphe.semantic.visitors.context.SemanticContext;
  */
 public final class ArrayAccessExpressionAnalyzer {
 
+  /** The expression visitor used to analyze array and index expressions. */
   private final SemanticExpressionVisitor visitor;
 
   /**

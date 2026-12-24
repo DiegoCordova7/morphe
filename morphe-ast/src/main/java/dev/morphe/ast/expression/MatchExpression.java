@@ -21,10 +21,10 @@ import java.util.Objects;
  *
  * <pre>{@code
  * match (value) {
- *   1 => "one"
- *   2 | 3 => "two or three"
- *   4 .. 6 => "fourth to six"
- *   _ => "other"
+ *   1 => "one";
+ *   2 | 3 => "two or three";
+ *   4 .. 6 => "fourth to six";
+ *   _ => "other";
  * }
  * }</pre>
  *
@@ -34,8 +34,19 @@ import java.util.Objects;
  */
 public final class MatchExpression implements IExpression {
 
+  /**
+   * The source range corresponding to this match expression in the source code.
+   */
   private final SourceRange range;
+
+  /**
+   * The expression whose value is being matched against the cases.
+   */
   private final IExpression value;
+
+  /**
+   * The immutable list of match cases evaluated by this match expression.
+   */
   private final List<MatchCase> cases;
 
   /**
@@ -109,7 +120,14 @@ public final class MatchExpression implements IExpression {
    */
   public static final class MatchCase {
 
+    /**
+     * The pattern matched against the expression value in this match case.
+     */
     private final IPattern pattern;
+
+    /**
+     * The expression evaluated as the result when this match case is selected.
+     */
     private final IExpression result;
 
     /**

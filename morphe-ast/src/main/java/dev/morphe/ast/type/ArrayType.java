@@ -25,7 +25,14 @@ import java.util.Objects;
  */
 public final class ArrayType implements IASTType {
 
+  /**
+   * The type of elements contained within this array type.
+   */
   private final IASTType elementType;
+
+  /**
+   * A flag indicating whether this array type is immutable.
+   */
   private final boolean immutable;
 
   /**

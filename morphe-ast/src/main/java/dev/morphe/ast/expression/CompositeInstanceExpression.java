@@ -29,8 +29,19 @@ import java.util.Objects;
  */
 public final class CompositeInstanceExpression implements IExpression {
 
+  /**
+   * The source range corresponding to this composite instance expression in the source code.
+   */
   private final SourceRange range;
+
+  /**
+   * The name of the composite type being instantiated.
+   */
   private final String typeName;
+
+  /**
+   * The immutable list of field initializers for the composite instance.
+   */
   private final List<FieldInitializer> fields;
 
   /**

@@ -35,9 +35,9 @@ import java.util.List;
  *
  * <pre>{@code
  * () -> 42
- * (Integer value) -> value + 1
- * (Integer a, Integer b) -> a + b
- * (Person person) -> person.name
+ * (value : Integer ) -> value + 1
+ * (a : Integer, b : Integer ) -> a + b
+ * (person : Person) -> person.name
  * }</pre>
  *
  * <p>The parser is responsible for constructing the corresponding
@@ -80,8 +80,7 @@ public final class LambdaExpressionParser extends AbstractParser implements IExp
   /**
    * Parses the parameter list of the lambda.
    *
-   * <p>Each parameter consists of an explicitly declared type followed
-   * by its identifier. The parameter list may be empty.</p>
+   * <p>* Each parameter consists of an identifier followed by a colon and its type.</p>
    *
    * @return the parsed lambda parameters
    */
@@ -89,8 +88,9 @@ public final class LambdaExpressionParser extends AbstractParser implements IExp
     List<Parameter> parameters = new ArrayList<>();
     if (cursor.check(PunctuationTokenKind.RIGHT_PAREN)) return parameters;
     do {
-      IASTType type = new TypeParser(cursor).parse();
       Token name = consume(IdentifierTokenKind.IDENTIFIER);
+      consume(PunctuationTokenKind.COLON);
+      IASTType type = new TypeParser(cursor).parse();
       parameters.add(new Parameter(name.lexeme(), type));
     } while (cursor.match(PunctuationTokenKind.COMMA));
     return parameters;

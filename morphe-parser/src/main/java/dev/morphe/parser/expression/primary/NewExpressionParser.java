@@ -12,19 +12,20 @@ import dev.morphe.parser.expression.compound.CompositeInstanceExpressionParser;
 
 /**
  * Dispatches new expressions to their specialized parsers.
+ *
  * <p>
- * The parser determines the kind of creation expression by inspecting the
- * token following the type:
+ *  The parser determines the kind of creation expression by inspecting the
+ *  token following the type:
  * </p>
  *
  * <ul>
  *   <li>{@code []} delegates to {@link ArrayCreationParser}.</li>
- *   <li><code>{</code> delegates to {@link CompositeInstanceExpressionParser}.</li>
+ *   <li>{@code {} } delegates to {@link CompositeInstanceExpressionParser}.</li>
  * </ul>
  *
  * <p>
- * This parser does not construct creation expressions directly. It delegates
- * parsing to the appropriate specialized parser.
+ *  This parser does not construct creation expressions directly. It delegates
+ *  parsing to the appropriate specialized parser.
  * </p>
  *
  * @see ArrayCreationParser
@@ -60,6 +61,11 @@ public final class NewExpressionParser extends AbstractParser implements IExpres
     throw new UnexpectedTokenException(cursor.peek(2));
   }
 
+  /**
+   * Determines whether the current construct is an anonymous composite array creation.
+   *
+   * @return {@code true} if it represents an anonymous composite array creation; {@code false} otherwise
+   */
   private boolean isAnonymousCompositeArrayCreation() {
     int offset = 1;
     int braceDepth = 0;
