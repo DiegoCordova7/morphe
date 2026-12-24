@@ -1,3 +1,39 @@
+function highlightNumbersInPre(pre) {
+  const walker = document.createTreeWalker(pre, NodeFilter.SHOW_TEXT);
+  const textNodes = [];
+  let current;
+
+  while ((current = walker.nextNode())) {
+    if (current.parentElement?.closest("span, a")) continue;
+    if (/\b\d+(?:\.\d+)?\b/.test(current.nodeValue)) {
+      textNodes.push(current);
+    }
+  }
+
+  textNodes.forEach((node) => {
+    const frag = document.createDocumentFragment();
+    const parts = node.nodeValue.split(/(\b\d+\.\d+\b|\b\d+\b)/g);
+
+    parts.forEach((part) => {
+      if (/^\d+\.\d+$/.test(part)) {
+        const span = document.createElement("span");
+        span.className = "tok-float";
+        span.textContent = part;
+        frag.appendChild(span);
+      } else if (/^\d+$/.test(part)) {
+        const span = document.createElement("span");
+        span.className = "tok-num";
+        span.textContent = part;
+        frag.appendChild(span);
+      } else if (part) {
+        frag.appendChild(document.createTextNode(part));
+      }
+    });
+
+    node.replaceWith(frag);
+  });
+}
+
 function renderDocs() {
   const toc = document.querySelector(".docs-toc");
   const content = document.querySelector(".docs-content");
@@ -53,6 +89,7 @@ function renderDocs() {
         const pre = document.createElement("pre");
         pre.className = "code-block";
         pre.innerHTML = snippet.code;
+        highlightNumbersInPre(pre);
         snippetEl.appendChild(pre);
       }
 
@@ -110,11 +147,7 @@ function setupScrollSpy() {
 window.addEventListener("DOMContentLoaded", () => {
   renderDocs();
   setupScrollSpy();
+  setTocOffset();
 });
 
-function setTocOffset() {
-  const nav = document.querySelector("nav");
-  const toc = document.querySelector(".docs-toc");
-  if (!nav || !toc) return;
-  toc.style.top = `${nav.offsetHeight + 24}px`;
-}
+window.addEventListener("resize", setTocOffset);

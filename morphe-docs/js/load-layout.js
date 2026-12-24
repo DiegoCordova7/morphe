@@ -19,7 +19,7 @@ function loadHeader() {
         <a href="manifesto.html" data-page="manifesto.html">Manifesto</a>
         <a href="syntax.html" data-page="syntax.html">Syntax</a>
         <a href="playground.html" data-page="playground.html">Playground</a>
-        <a href="https://github.com/DiegoCordova7/morphe-docs" target="_blank">GitHub</a>
+        <a href="https://github.com/DiegoCordova7/morphe" target="_blank">GitHub</a>
       </div>
     </nav>
   `;
@@ -51,7 +51,7 @@ function loadFooter() {
   const track = `<div class="marquee-group">${group}<span class="m-sep">◆</span></div>`;
 
   const year = new Date().getFullYear();
-  const repo = "https://github.com/DiegoCordova7/morphe-docs";
+  const repo = "https://github.com/DiegoCordova7/morphe";
 
   container.innerHTML = `
     <div class="site-footer" role="contentinfo">

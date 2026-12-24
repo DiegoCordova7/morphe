@@ -385,7 +385,10 @@ nav {
     color: transparent;
     -webkit-text-stroke: 1px rgba(255, 255, 255, 0.18);
     background:
-        radial-gradient(circle 240px at var(--mx) var(--my), rgba(255, 180, 84, 0.95), rgba(255, 107, 87, 0.4) 45%, transparent 72%),
+        radial-gradient(circle 240px at var(--mx) var(--my),
+            rgba(var(--accent-rgb), 0.95),
+            rgba(88, 166, 255, 0.42) 45%,
+            transparent 72%),
         linear-gradient(180deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.02));
     -webkit-background-clip: text;
     background-clip: text;

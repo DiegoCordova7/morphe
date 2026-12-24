@@ -31,6 +31,16 @@
     color: var(--number);
 }
 
+.tok-float,
+.cm-s-morphe .cm-number-float,
+.cm-s-morphe .cm-atom {
+    color: var(--float, var(--number));
+}
+
+.cm-s-morphe .cm-property {
+    color: var(--property, var(--paper));
+}
+
 .tok-op,
 .cm-s-morphe .cm-operator {
     color: var(--operator);

@@ -35,8 +35,43 @@ h1 {
     display: none;
 }
 
+.docs-search {
+    position: relative;
+    margin-bottom: var(--sp-3);
+}
+
+.docs-search::before {
+    content: "/";
+    position: absolute;
+    left: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 0.78rem;
+    color: var(--faint);
+    pointer-events: none;
+}
+
+.docs-search input[type="search"] {
+    width: 100%;
+    padding: 7px 10px 7px 24px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    background: var(--surface-raised);
+    color: var(--paper);
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    outline: none;
+}
+
+.docs-search input[type="search"]:focus {
+    border-color: var(--accent);
+}
+
+.docs-search input[type="search"]::-webkit-search-cancel-button {
+    display: none;
+}
+
 .docs-toc-title {
-    display: block;
     margin-bottom: var(--sp-3);
     padding-left: var(--sp-4);
     font-size: 0.68rem;
@@ -48,14 +83,13 @@ h1 {
 
 .docs-toc a {
     position: relative;
-    display: block;
     padding: 7px 0 7px var(--sp-4);
     border-left: 1px solid var(--line);
     font-size: 0.82rem;
     color: var(--muted);
     text-decoration: none;
     transition: color 0.2s var(--ease), border-color 0.2s var(--ease),
-        padding-left 0.2s var(--ease), background 0.2s var(--ease);
+        padding-left 0.2s var(--ease);
 }
 
 .docs-toc a:hover {
@@ -64,8 +98,7 @@ h1 {
     padding-left: var(--sp-5);
 }
 
-.docs-toc a.is-active,
-.docs-toc a.active {
+.docs-toc a.is-active {
     color: var(--accent);
     border-left-color: var(--accent);
     padding-left: var(--sp-5);
@@ -73,8 +106,7 @@ h1 {
     background: linear-gradient(90deg, var(--accent-soft), transparent);
 }
 
-.docs-toc a.is-active::before,
-.docs-toc a.active::before {
+.docs-toc a.is-active::before {
     content: "";
     position: absolute;
     left: -3px;
@@ -94,8 +126,7 @@ h1 {
     counter-reset: docsec;
 }
 
-.docs-content section,
-.docs-section {
+.docs-content section {
     counter-increment: docsec;
     margin-bottom: var(--sp-8);
     scroll-margin-top: 110px;
@@ -116,7 +147,6 @@ h1 {
     font-size: 0.75rem;
     font-weight: 500;
     color: var(--accent);
-    letter-spacing: 0.05em;
 }
 
 .docs-content p {
@@ -126,8 +156,7 @@ h1 {
     color: var(--muted);
 }
 
-.docs-content code,
-p code {
+.docs-content code {
     font-family: var(--font-mono);
     font-size: 0.84em;
     color: var(--type);
@@ -143,10 +172,6 @@ p code {
 
 .docs-content .panel-body {
     padding: var(--sp-5);
-}
-
-.snippet {
-    position: relative;
 }
 
 .snippet+.snippet {
@@ -170,10 +195,8 @@ p code {
     letter-spacing: 0.08em;
 }
 
-.snippet pre,
 .snippet .code-block {
-    margin-top: var(--sp-2);
-    margin-bottom: var(--sp-3);
+    margin: var(--sp-2) 0 var(--sp-3);
     padding: var(--sp-4) var(--sp-5);
     background: rgba(0, 0, 0, 0.45);
     border: 1px solid var(--line);
@@ -215,14 +238,13 @@ p code {
         max-height: none;
         padding: 6px;
         overflow-x: auto;
-        overflow-y: hidden;
         border: 1px solid var(--line-strong);
         border-radius: var(--radius-btn);
         background: rgba(16, 16, 20, 0.75);
-        -webkit-backdrop-filter: blur(14px);
         backdrop-filter: blur(14px);
     }
 
+    .docs-search,
     .docs-toc-title {
         display: none;
     }
@@ -239,20 +261,17 @@ p code {
         padding-left: 14px;
     }
 
-    .docs-toc a.is-active,
-    .docs-toc a.active {
+    .docs-toc a.is-active {
         padding-left: 14px;
         border-color: var(--accent-line);
         background: var(--accent-soft);
     }
 
-    .docs-toc a.is-active::before,
-    .docs-toc a.active::before {
+    .docs-toc a.is-active::before {
         display: none;
     }
 
-    .docs-content section,
-    .docs-section {
+    .docs-content section {
         scroll-margin-top: 175px;
     }
 }
@@ -267,7 +286,6 @@ p code {
         padding: var(--sp-3);
     }
 
-    .snippet pre,
     .snippet .code-block {
         padding: var(--sp-3);
         font-size: 0.8rem;

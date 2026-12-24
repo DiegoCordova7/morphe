@@ -1,4 +1,4 @@
-const API_BASE_URL = "https://morphe-api.onrender.com/api/morphe/run";
+const API_BASE_URL = /*"https://morphe-api.onrender.com/api/morphe/run"*/"http://localhost:8080/api/morphe/run";
 
 export async function runCodeApi(code) {
   const response = await fetch(`${API_BASE_URL}`, {

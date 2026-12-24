@@ -1,29 +1,30 @@
 :root {
-    --ink: #08080b;
-    --surface: #101014;
-    --surface-raised: #17171d;
-    --line: #23232b;
-    --line-strong: #353541;
+    --ink: #08080d;
+    --surface: #101018;
+    --surface-raised: #171722;
+    --line: #242433;
+    --line-strong: #37374d;
     --paper: #f3eee6;
-    --muted: #a09b93;
-    --faint: #5f5b55;
+    --muted: #9f9db0;
+    --faint: #626075;
 
-    --accent-rgb: 255, 180, 84;
+    --accent-rgb: 157, 123, 255;
     --accent: rgb(var(--accent-rgb));
-    --accent-hover: #ffca85;
-    --accent-2: #ff6b57;
-    --accent-soft: rgba(var(--accent-rgb), 0.08);
-    --accent-line: rgba(var(--accent-rgb), 0.35);
-    --gradient-accent: linear-gradient(120deg, #ffb454 0%, #ff6b57 100%);
+    --accent-hover: #bba3ff;
+    --accent-2: #58a6ff;
+    --accent-soft: rgba(var(--accent-rgb), 0.10);
+    --accent-line: rgba(var(--accent-rgb), 0.38);
+    --gradient-accent: linear-gradient(120deg, #9d7bff 0%, #58a6ff 100%);
 
-    --type: #6fd3ff;
-    --function: #a8e6a1;
-    --string: #ff9ec0;
-    --number: #ff8a65;
-    --operator: #b9a7ff;
+    --type: #68d0ff;
+    --function: #8ce0c3;
+    --string: #f4a4d8;
+    --number: #7aa2ff;
+    --float: #d69eff;
+    --operator: #c4b5fd;
 
-    --success: #a8e6a1;
-    --error: #ff6b6b;
+    --success: #8ce0c3;
+    --error: #ff758f;
 
     --gold: var(--accent);
     --teal: var(--type);
@@ -47,7 +48,7 @@
     --radius-lg: 24px;
     --radius-btn: 999px;
 
-    --shadow-card: 0 24px 60px -24px rgba(0, 0, 0, 0.7);
+    --shadow-card: 0 24px 60px -24px rgba(0, 0, 0, 0.75);
     --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
@@ -91,8 +92,8 @@ body::before {
     z-index: -1;
     pointer-events: none;
     background:
-        radial-gradient(60rem 40rem at 85% -10%, rgba(var(--accent-rgb), 0.16), transparent 60%),
-        radial-gradient(50rem 40rem at -10% 25%, rgba(255, 107, 87, 0.09), transparent 60%);
+        radial-gradient(60rem 40rem at 85% -10%, rgba(var(--accent-rgb), 0.18), transparent 60%),
+        radial-gradient(50rem 40rem at -10% 25%, rgba(88, 166, 255, 0.11), transparent 60%);
 }
 
 body::after {

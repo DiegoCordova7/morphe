@@ -41,7 +41,7 @@ age<span class="tok-op">--</span><span class="tok-punct">;</span>`,
 <span class="tok-fn">LANGUAGE</span> <span class="tok-punct">:</span> <span class="tok-punct">#</span><span class="tok-type">String</span> <span class="tok-op">=</span> <span class="tok-str">"Morphe"</span><span class="tok-punct">;</span>`,
       },
       {
-        note: "Declared using<code>name: #Type</code>.Constants cannot be reassigned after their initial value.",
+        note: "Declared using<code>name: #Type</code>. Constants cannot be reassigned after their initial value.",
       },
     ],
   },
@@ -138,6 +138,12 @@ age <span class="tok-op">&gt;=</span> 18<span class="tok-punct">;</span>`,
         code: `city1 <span class="tok-op">~=</span> city2<span class="tok-punct">;</span> <span class="tok-com">// structural match</span>`,
       },
       {
+        label: "Type & trait check",
+        code: `entity <span class="tok-kw">is</span> <span class="tok-type">City</span><span class="tok-punct">;</span>
+entity <span class="tok-kw">is</span> <span class="tok-type">Named</span><span class="tok-punct">;</span>`,
+        note: "Checks whether a composite instance is of a specific composite type or opts into a given <code>trait</code>.",
+      },
+      {
         label: "Unary & update",
         code: `<span class="tok-op">-</span>value<span class="tok-punct">;</span>
 <span class="tok-op">+</span>value<span class="tok-punct">;</span>
@@ -209,6 +215,17 @@ identifier<span class="tok-op">--</span><span class="tok-punct">;</span>`,
         code: `<span class="tok-fn">add</span><span class="tok-punct">(</span>10<span class="tok-punct">,</span> 20<span class="tok-punct">)</span><span class="tok-punct">;</span>
 c <span class="tok-punct">:</span> <span class="tok-type">City</span> <span class="tok-op">=</span> <span class="tok-kw">new</span> <span class="tok-type">City</span> <span class="tok-punct">{</span> name <span class="tok-op">=</span> <span class="tok-str">"Moctezuma"</span><span class="tok-punct">;</span> surface <span class="tok-op">=</span> 1763.39<span class="tok-punct">;</span> <span class="tok-punct">}</span><span class="tok-punct">;</span>
 <span class="tok-fn">printCityName</span><span class="tok-punct">(</span>c<span class="tok-punct">)</span><span class="tok-punct">;</span>`,
+      },
+      {
+        label: "Lambdas & First-Class Functions",
+        code: `<span class="tok-kw">func</span> <span class="tok-fn">applyOp</span><span class="tok-punct">(</span>x <span class="tok-punct">:</span> <span class="tok-type">Integer</span><span class="tok-punct">,</span> op <span class="tok-punct">:</span> <span class="tok-punct">(</span><span class="tok-type">Integer</span><span class="tok-punct">)</span> <span class="tok-op">-&gt;</span> <span class="tok-type">Integer</span><span class="tok-punct">)</span> <span class="tok-punct">:</span> <span class="tok-type">Integer</span> <span class="tok-punct">{</span>
+    <span class="tok-kw">return</span> <span class="tok-fn">op</span><span class="tok-punct">(</span>x<span class="tok-punct">)</span><span class="tok-punct">;</span>
+<span class="tok-punct">}</span>
+
+square <span class="tok-punct">:</span> <span class="tok-punct">(</span><span class="tok-type">Integer</span><span class="tok-punct">)</span> <span class="tok-op">-&gt;</span> <span class="tok-type">Integer</span> <span class="tok-op">=</span> <span class="tok-punct">(</span>n <span class="tok-punct">: </span><span class="tok-type">Integer</span><span class="tok-punct">)</span> <span class="tok-op">-&gt;</span> n <span class="tok-op">*</span> n<span class="tok-punct">;</span>
+
+res <span class="tok-punct">:</span> <span class="tok-type">Integer</span> <span class="tok-op">=</span> <span class="tok-fn">applyOp</span><span class="tok-punct">(</span><span class="tok-num">7</span><span class="tok-punct">,</span> square<span class="tok-punct">)</span><span class="tok-punct">;</span> <span class="tok-com">// Return 49</span>`,
+        note: "Functions are first-class citizens in Morphe. They can be stored in variables, passed as parameters to higher-order functions, and invoked seamlessly.",
       },
     ],
   },
@@ -337,6 +354,27 @@ c <span class="tok-punct">:</span> <span class="tok-type">City</span> <span clas
 <span class="tok-punct">}</span>`,
       },
       {
+        label: "Traits (contracts)",
+        code: `<span class="tok-kw">trait</span> <span class="tok-type">Named</span> <span class="tok-punct">{</span>
+    name <span class="tok-punct">:</span> <span class="tok-type">String</span><span class="tok-punct">;</span>
+<span class="tok-punct">}</span>
+
+<span class="tok-kw">trait</span> <span class="tok-type">Located</span> <span class="tok-punct">{</span>
+    region <span class="tok-punct">:</span> <span class="tok-type">String</span><span class="tok-punct">;</span>
+<span class="tok-punct">}</span>
+
+<span class="tok-kw">type</span> <span class="tok-type">City</span> <span class="tok-punct">:</span> <span class="tok-type">Named</span><span class="tok-punct">,</span> <span class="tok-type">Located</span> <span class="tok-punct">{</span>
+    population <span class="tok-punct">:</span> <span class="tok-type">Integer</span><span class="tok-punct">;</span>
+<span class="tok-punct">}</span>
+
+city <span class="tok-punct">:</span> <span class="tok-type">City</span> <span class="tok-op">=</span> <span class="tok-kw">new</span> <span class="tok-type">City</span> <span class="tok-punct">{</span>
+    name <span class="tok-op">=</span> <span class="tok-str">"Hermosillo"</span><span class="tok-punct">;</span>
+    region <span class="tok-op">=</span> <span class="tok-str">"Sonora"</span><span class="tok-punct">;</span>
+    population <span class="tok-op">=</span> <span class="tok-num">936263</span><span class="tok-punct">;</span>
+<span class="tok-punct">}</span><span class="tok-punct">;</span>`,
+        note: "Traits can be combined with commas (<code>: A, B</code>). Creating an instance with <code>new</code> requires the composite's own fields plus every field declared by its traits.",
+      },
+      {
         label: "Creation",
         code: `<span class="tok-kw">new</span> <span class="tok-type">Person</span> <span class="tok-punct">{</span>
     name <span class="tok-op">=</span> <span class="tok-str">"Diego"</span><span class="tok-punct">;</span>
@@ -350,6 +388,13 @@ person<span class="tok-punct">.</span>age<span class="tok-punct">;</span>
 person<span class="tok-punct">.</span>age <span class="tok-op">=</span> 21<span class="tok-punct">;</span>
 person<span class="tok-punct">.</span>age <span class="tok-op">+=</span> 1<span class="tok-punct">;</span>`,
       },
+      {
+        label: "Destructuring",
+        code: `<span class="tok-type">Person</span> <span class="tok-punct">{</span>
+    name <span class="tok-punct">:</span> personName<span class="tok-punct">;</span>
+    age <span class="tok-punct">:</span> personAge<span class="tok-punct">;</span>
+<span class="tok-punct">}</span> <span class="tok-op">=</span> person<span class="tok-punct">;</span>`,
+      },
     ],
   },
   {
@@ -362,7 +407,7 @@ person<span class="tok-punct">.</span>age <span class="tok-op">+=</span> 1<span 
         code: `<span class="tok-fn">print</span><span class="tok-punct">(</span><span class="tok-str">"Hello, Morphe!"</span><span class="tok-punct">)</span><span class="tok-punct">;</span>
 <span class="tok-fn">print</span><span class="tok-punct">(</span>age<span class="tok-punct">)</span><span class="tok-punct">;</span>
 <span class="tok-fn">print</span><span class="tok-punct">(</span>person<span class="tok-punct">.</span>name<span class="tok-punct">)</span><span class="tok-punct">;</span>
-<span class="tok-fn">print</span><span class="tok-punct">(</span>numbers<span class="tok-punct">[</span>0<span class="tok-punct">]</span><span class="tok-punct">;</span>`,
+<span class="tok-fn">print</span><span class="tok-punct">(</span>numbers<span class="tok-punct">[</span>0<span class="tok-punct">])</span><span class="tok-punct">;</span>`,
       },
       {
         label: "Read input",
