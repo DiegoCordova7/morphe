@@ -137,11 +137,20 @@ function setupDocsFilter() {
 }
 
 function setTocOffset() {
-  const nav = document.querySelector("nav");
+  const header = document.getElementById("site-header");
   const toc = document.querySelector(".docs-toc");
-  if (!nav || !toc) return;
-  const extra = window.innerWidth <= 860 ? 16 : 24;
-  toc.style.top = `${nav.offsetHeight + extra}px`;
+  const bar = document.getElementById("docs-active-bar");
+  const height = header?.getBoundingClientRect().height || document.querySelector("nav")?.offsetHeight || 64;
+
+  document.documentElement.style.setProperty("--header-height", `${Math.ceil(height)}px`);
+
+  if (window.innerWidth <= 860) {
+    if (toc) toc.style.top = "";
+    if (bar) bar.style.top = `${Math.ceil(height)}px`;
+    return;
+  }
+
+  if (toc) toc.style.top = `${Math.ceil(height + 24)}px`;
 }
 
 function setupScrollSpy() {
@@ -150,30 +159,53 @@ function setupScrollSpy() {
   if (!links.length || !sections.length) return;
 
   const linkMap = new Map(links.map((a) => [a.dataset.sectionId, a]));
+  const barNum = document.getElementById("docs-active-num");
+  const barLabel = document.getElementById("docs-active-label");
+  const barPill = document.getElementById("docs-toc-toggle");
+  let activeId = null;
 
   const observer = new IntersectionObserver(
     (entries) => {
-      entries.forEach((entry) => {
-        if (!entry.isIntersecting) return;
-        const link = linkMap.get(entry.target.id);
-        if (!link) return;
+      const visible = entries
+        .filter((e) => e.isIntersecting)
+        .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
 
-        links.forEach((l) => l.classList.remove("is-active"));
-        link.classList.add("is-active");
+      const entry = visible[0];
+      if (!entry) return;
 
-        const currentLabel = document.querySelector(".docs-toc-current");
-        if (currentLabel) currentLabel.textContent = link.textContent;
+      const secId = entry.target.id;
+      const link = linkMap.get(secId);
+      if (!link) return;
 
-        const toc = link.parentElement;
-        if (toc && toc.scrollWidth > toc.clientWidth) {
-          toc.scrollTo({
-            left: link.offsetLeft - toc.clientWidth / 2 + link.clientWidth / 2,
-            behavior: "smooth",
-          });
+      links.forEach((l) => l.classList.remove("is-active"));
+      link.classList.add("is-active");
+
+      const currentLabel = document.querySelector(".docs-toc-current");
+      if (currentLabel) currentLabel.textContent = link.textContent;
+
+      if (secId !== activeId) {
+        activeId = secId;
+        const secIndex = sections.indexOf(entry.target);
+        if (barNum) barNum.textContent = String(secIndex + 1).padStart(2, "0");
+        if (barLabel) barLabel.textContent = link.textContent;
+
+        if (barPill) {
+          barPill.classList.remove("is-snapping");
+          void barPill.offsetWidth;
+          barPill.classList.add("is-snapping");
+          setTimeout(() => barPill.classList.remove("is-snapping"), 160);
         }
-      });
+      }
+
+      const toc = link.parentElement;
+      if (toc && toc.scrollWidth > toc.clientWidth) {
+        toc.scrollTo({
+          left: link.offsetLeft - toc.clientWidth / 2 + link.clientWidth / 2,
+          behavior: "smooth",
+        });
+      }
     },
-    { rootMargin: "-25% 0px -60% 0px", threshold: 0 },
+    { rootMargin: "-18% 0px -65% 0px", threshold: 0 },
   );
 
   sections.forEach((section) => observer.observe(section));
@@ -183,27 +215,27 @@ function setupMobileToc() {
   const toc = document.querySelector(".docs-toc");
   if (!toc) return;
 
-  const toggle = document.createElement("button");
-  toggle.type = "button";
-  toggle.className = "docs-toc-toggle";
-  toggle.setAttribute("aria-expanded", "false");
-  toggle.innerHTML = `<span>Sections</span><span class="docs-toc-current">Jump to…</span>`;
-  toc.prepend(toggle);
+  const barToggle = document.getElementById("docs-toc-toggle");
+  const currentLabel = document.getElementById("docs-active-label");
 
-  const currentLabel = toggle.querySelector(".docs-toc-current");
+  const setOpen = (open) => {
+    toc.classList.toggle("is-open", open);
+    if (barToggle) barToggle.setAttribute("aria-expanded", String(open));
+  };
 
-  toggle.addEventListener("click", () => {
-    const open = toc.classList.toggle("is-open");
-    toggle.setAttribute("aria-expanded", String(open));
-  });
+  if (barToggle) {
+    barToggle.addEventListener("click", () => {
+      const next = !toc.classList.contains("is-open");
+      setOpen(next);
+    });
+  }
 
   toc.addEventListener("click", (e) => {
     const link = e.target.closest("a[href^='#']");
     if (!link) return;
     if (currentLabel) currentLabel.textContent = link.textContent;
     if (window.innerWidth <= 860) {
-      toc.classList.remove("is-open");
-      toggle.setAttribute("aria-expanded", "false");
+      setOpen(false);
     }
   });
 }

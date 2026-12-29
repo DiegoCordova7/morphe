@@ -18,8 +18,8 @@ function loadHeader() {
         <a href="index.html" data-page="index.html">Home</a>
         <a href="manifesto.html" data-page="manifesto.html">Manifesto</a>
         <a href="syntax.html" data-page="syntax.html">Syntax</a>
-        <a href="playground.html" data-page="playground.html">Playground</a>
         <a href="architecture.html" data-page="architecture.html">Architecture</a>
+        <a href="playground.html" data-page="playground.html">Playground</a>
         <a href="https://github.com/DiegoCordova7/morphe" target="_blank" rel="noopener noreferrer">GitHub</a>
       </div>
     </nav>
@@ -76,8 +76,8 @@ function loadFooter() {
             <a href="index.html">Home</a>
             <a href="manifesto.html">Manifesto</a>
             <a href="syntax.html">Syntax guide</a>
-            <a href="playground.html">Playground</a>
             <a href="architecture.html">Architecture</a>
+            <a href="playground.html">Playground</a>
           </div>
         </div>
 
