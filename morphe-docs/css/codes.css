@@ -1,3 +1,5 @@
+/* Tokens estáticos (docs / landing) + tema CodeMirror (playground) */
+
 .tok-kw,
 .cm-s-morphe .cm-keyword {
     color: var(--accent);
@@ -22,7 +24,8 @@
 
 .tok-com,
 .cm-s-morphe .cm-comment {
-    color: var(--faint);
+    color: var(--muted);
+    opacity: 0.72;
     font-style: italic;
 }
 
@@ -32,13 +35,16 @@
 }
 
 .tok-float,
-.cm-s-morphe .cm-number-float,
+.cm-s-morphe .cm-number-float {
+    color: var(--float);
+}
+
 .cm-s-morphe .cm-atom {
-    color: var(--float, var(--number));
+    color: var(--accent-hover);
 }
 
 .cm-s-morphe .cm-property {
-    color: var(--property, var(--paper));
+    color: var(--property, var(--accent-2));
 }
 
 .tok-op,

@@ -9,7 +9,7 @@ function loadHeader() {
   if (!container) return;
 
   container.innerHTML = `
-    <nav>
+    <nav aria-label="Primary navigation">
       <a href="index.html" class="logo">
         <img src="./img/morphe-mark.svg" alt="Morphe Logo" class="logo-icon" />
         <span>Morphe</span>
@@ -19,7 +19,8 @@ function loadHeader() {
         <a href="manifesto.html" data-page="manifesto.html">Manifesto</a>
         <a href="syntax.html" data-page="syntax.html">Syntax</a>
         <a href="playground.html" data-page="playground.html">Playground</a>
-        <a href="https://github.com/DiegoCordova7/morphe" target="_blank">GitHub</a>
+        <a href="architecture.html" data-page="architecture.html">Architecture</a>
+        <a href="https://github.com/DiegoCordova7/morphe" target="_blank" rel="noopener noreferrer">GitHub</a>
       </div>
     </nav>
   `;
@@ -76,14 +77,15 @@ function loadFooter() {
             <a href="manifesto.html">Manifesto</a>
             <a href="syntax.html">Syntax guide</a>
             <a href="playground.html">Playground</a>
+            <a href="architecture.html">Architecture</a>
           </div>
         </div>
 
         <div class="footer-col">
           <span class="footer-col-title">Project</span>
           <div class="footer-links">
-            <a href="${repo}" target="_blank">Source on GitHub ↗</a>
-            <a href="${repo}/issues" target="_blank">Report an issue ↗</a>
+            <a href="${repo}" target="_blank" rel="noopener noreferrer">Source on GitHub ↗</a>
+            <a href="${repo}/issues" target="_blank" rel="noopener noreferrer">Report an issue ↗</a>
           </div>
         </div>
       </div>
@@ -92,33 +94,41 @@ function loadFooter() {
         <span>© ${year} Morphe — built from scratch, from lexer to VM.</span>
         <button type="button" class="footer-top">↑ Back to top</button>
       </div>
-
     </div>
   `;
 
   const footer = container.querySelector(".site-footer");
   const giant = container.querySelector(".footer-giant");
+  const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
-  footer.addEventListener("pointermove", (event) => {
-    const rect = giant.getBoundingClientRect();
-    giant.style.setProperty("--mx", `${event.clientX - rect.left}px`);
-    giant.style.setProperty("--my", `${event.clientY - rect.top}px`);
+  let rafId = null;
+  footer?.addEventListener("pointermove", (event) => {
+    if (!giant || event.pointerType !== "mouse" || prefersReducedMotion.matches || rafId) return;
+    rafId = requestAnimationFrame(() => {
+      const rect = giant.getBoundingClientRect();
+      giant.style.setProperty("--mx", `${event.clientX - rect.left}px`);
+      giant.style.setProperty("--my", `${event.clientY - rect.top}px`);
+      rafId = null;
+    });
   });
 
-  container.querySelector(".footer-top").addEventListener("click", () => {
-    window.scrollTo({ top: 0, behavior: "smooth" });
+  container.querySelector(".footer-top")?.addEventListener("click", () => {
+    window.scrollTo({
+      top: 0,
+      behavior: prefersReducedMotion.matches ? "auto" : "smooth",
+    });
   });
 }
 
 function setActiveNav() {
-  const currentPath = window.location.pathname.split("/").pop() || "index.html";
-  const links = document.querySelectorAll(".nav-links a");
-  links.forEach(link => {
-    const pageAttr = link.getAttribute("data-page");
-    if (pageAttr === currentPath) {
-      link.classList.add("active");
-    } else {
-      link.classList.remove("active");
-    }
+  const rawSegment = window.location.pathname.split("/").pop() || "index.html";
+  const current = rawSegment.replace(/\.html$/i, "").toLowerCase();
+  const links = document.querySelectorAll(".nav-links a[data-page]");
+
+  links.forEach((link) => {
+    const page = (link.getAttribute("data-page") || "")
+      .replace(/\.html$/i, "")
+      .toLowerCase();
+    link.classList.toggle("active", page !== "" && page === current);
   });
 }

@@ -41,7 +41,7 @@ age<span class="tok-op">--</span><span class="tok-punct">;</span>`,
 <span class="tok-fn">LANGUAGE</span> <span class="tok-punct">:</span> <span class="tok-punct">#</span><span class="tok-type">String</span> <span class="tok-op">=</span> <span class="tok-str">"Morphe"</span><span class="tok-punct">;</span>`,
       },
       {
-        note: "Declared using<code>name: #Type</code>. Constants cannot be reassigned after their initial value.",
+        note: "Declared using <code>name: #Type</code> . Constants cannot be reassigned after their initial value.",
       },
     ],
   },

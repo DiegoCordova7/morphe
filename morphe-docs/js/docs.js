@@ -44,11 +44,15 @@ function renderDocs() {
   tocTitle.textContent = "On this page";
   toc.appendChild(tocTitle);
 
+  const fragmentSections = document.createDocumentFragment();
+  const fragmentLinks = document.createDocumentFragment();
+
   DOCS_SECTIONS.forEach((section) => {
     const link = document.createElement("a");
     link.href = `#${section.id}`;
+    link.dataset.sectionId = section.id;
     link.textContent = section.title;
-    toc.appendChild(link);
+    fragmentLinks.appendChild(link);
 
     const sectionEl = document.createElement("section");
     sectionEl.id = section.id;
@@ -105,7 +109,30 @@ function renderDocs() {
 
     panel.appendChild(body);
     sectionEl.appendChild(panel);
-    content.appendChild(sectionEl);
+    fragmentSections.appendChild(sectionEl);
+  });
+
+  toc.appendChild(fragmentLinks);
+  content.appendChild(fragmentSections);
+}
+
+function setupDocsFilter() {
+  const input = document.getElementById("docs-filter");
+  const content = document.querySelector(".docs-content");
+  if (!input || !content) return;
+
+  const sections = [...content.querySelectorAll("section[id]")];
+  const links = [...document.querySelectorAll(".docs-toc a[data-section-id]")];
+
+  input.addEventListener("input", () => {
+    const q = input.value.trim().toLowerCase();
+
+    sections.forEach((sec) => {
+      const matches = !q || sec.textContent.toLowerCase().includes(q);
+      sec.hidden = !matches;
+      const link = links.find((a) => a.dataset.sectionId === sec.id);
+      if (link) link.hidden = !matches;
+    });
   });
 }
 
@@ -113,41 +140,97 @@ function setTocOffset() {
   const nav = document.querySelector("nav");
   const toc = document.querySelector(".docs-toc");
   if (!nav || !toc) return;
-  toc.style.top = `${nav.offsetHeight + 24}px`;
+  const extra = window.innerWidth <= 860 ? 16 : 24;
+  toc.style.top = `${nav.offsetHeight + extra}px`;
 }
 
 function setupScrollSpy() {
-  const links = document.querySelectorAll(".docs-toc a");
-  const sections = document.querySelectorAll(".docs-content section[id]");
+  const links = [...document.querySelectorAll(".docs-toc a[data-section-id]")];
+  const sections = [...document.querySelectorAll(".docs-content section[id]")];
   if (!links.length || !sections.length) return;
 
-  const linkForSection = (id) =>
-    document.querySelector(`.docs-toc a[href="#${id}"]`);
+  const linkMap = new Map(links.map((a) => [a.dataset.sectionId, a]));
 
   const observer = new IntersectionObserver(
     (entries) => {
       entries.forEach((entry) => {
         if (!entry.isIntersecting) return;
-        const link = linkForSection(entry.target.id);
+        const link = linkMap.get(entry.target.id);
         if (!link) return;
+
         links.forEach((l) => l.classList.remove("is-active"));
         link.classList.add("is-active");
-        link.parentElement.scrollTo({
-          left: link.offsetLeft - link.parentElement.clientWidth / 2 + link.clientWidth / 2,
-          behavior: "smooth",
-        });
+
+        const currentLabel = document.querySelector(".docs-toc-current");
+        if (currentLabel) currentLabel.textContent = link.textContent;
+
+        const toc = link.parentElement;
+        if (toc && toc.scrollWidth > toc.clientWidth) {
+          toc.scrollTo({
+            left: link.offsetLeft - toc.clientWidth / 2 + link.clientWidth / 2,
+            behavior: "smooth",
+          });
+        }
       });
     },
-    { rootMargin: "-30% 0px -60% 0px", threshold: 0 },
+    { rootMargin: "-25% 0px -60% 0px", threshold: 0 },
   );
 
   sections.forEach((section) => observer.observe(section));
 }
 
+function setupMobileToc() {
+  const toc = document.querySelector(".docs-toc");
+  if (!toc) return;
+
+  const toggle = document.createElement("button");
+  toggle.type = "button";
+  toggle.className = "docs-toc-toggle";
+  toggle.setAttribute("aria-expanded", "false");
+  toggle.innerHTML = `<span>Sections</span><span class="docs-toc-current">Jump to…</span>`;
+  toc.prepend(toggle);
+
+  const currentLabel = toggle.querySelector(".docs-toc-current");
+
+  toggle.addEventListener("click", () => {
+    const open = toc.classList.toggle("is-open");
+    toggle.setAttribute("aria-expanded", String(open));
+  });
+
+  toc.addEventListener("click", (e) => {
+    const link = e.target.closest("a[href^='#']");
+    if (!link) return;
+    if (currentLabel) currentLabel.textContent = link.textContent;
+    if (window.innerWidth <= 860) {
+      toc.classList.remove("is-open");
+      toggle.setAttribute("aria-expanded", "false");
+    }
+  });
+}
+
+function syncHeaderOffsets() {
+  const header = document.getElementById("site-header");
+  const toc = document.querySelector(".docs-toc");
+  if (!header) return;
+  const h = header.getBoundingClientRect().height;
+  if (toc) toc.style.setProperty("--toc-top", `${Math.ceil(h + 10)}px`);
+  document.documentElement.style.setProperty("--doc-scroll-margin", `${Math.ceil(h + 24)}px`);
+}
+
 window.addEventListener("DOMContentLoaded", () => {
   renderDocs();
+  setupMobileToc();
+  setupDocsFilter();
   setupScrollSpy();
   setTocOffset();
+  syncHeaderOffsets();
+  requestAnimationFrame(() => {
+    setTocOffset();
+    syncHeaderOffsets();
+  });
 });
 
-window.addEventListener("resize", setTocOffset);
+window.addEventListener("resize", () => {
+  setTocOffset();
+  syncHeaderOffsets();
+});

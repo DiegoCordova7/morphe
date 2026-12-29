@@ -26,9 +26,6 @@
     --success: #8ce0c3;
     --error: #ff758f;
 
-    --gold: var(--accent);
-    --teal: var(--type);
-
     --font-display: "Instrument Serif", Georgia, "Times New Roman", serif;
     --font-mono: "IBM Plex Mono", "Fira Code", ui-monospace, monospace;
     --font-sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -52,7 +49,9 @@
     --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-* {
+*,
+*::before,
+*::after {
     box-sizing: border-box;
     margin: 0;
     padding: 0;
@@ -69,7 +68,9 @@ html {
         scroll-behavior: auto;
     }
 
-    * {
+    *,
+    *::before,
+    *::after {
         animation-duration: 0.01ms !important;
         animation-iteration-count: 1 !important;
         transition-duration: 0.01ms !important;
@@ -132,7 +133,7 @@ h1 {
     line-height: 1;
     letter-spacing: -0.03em;
     color: var(--paper);
-    max-width: 14ch;
+    max-width: 100%;
 }
 
 h2 {
@@ -168,6 +169,7 @@ h2 em {
 
 p {
     color: var(--muted);
+    max-width: 100%;
 }
 
 p+p {
@@ -177,7 +179,7 @@ p+p {
 .lede {
     font-size: 1.2rem;
     line-height: 1.6;
-    max-width: 56ch;
+    max-width: 100%;
     margin-top: var(--sp-5);
 }
 
@@ -195,4 +197,9 @@ pre.code-block {
     font-size: 0.85rem;
     overflow-x: auto;
     border: 1px solid var(--line);
+}
+
+p:not(.no-justify) {
+    text-align: justify;
+    text-justify: inter-word;
 }

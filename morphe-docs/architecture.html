@@ -1,0 +1,543 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Morphe — Architecture</title>
+        <meta
+            name="description"
+            content="Under the hood of Morphe: the seven-stage compilation pipeline, bytecode model, virtual machine execution, and current implementation boundaries." />
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link
+            href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap"
+            rel="stylesheet" />
+        <link rel="stylesheet" href="./css/tokens.css" />
+        <link rel="stylesheet" href="./css/codes.css" />
+        <link rel="stylesheet" href="./css/layout.css" />
+        <link rel="stylesheet" href="./css/pages/architecture.css" />
+        <link rel="icon" type="image/svg+xml" href="./img/morphe-icon.svg" />
+    </head>
+    <body>
+        <div id="site-header"></div>
+
+        <main>
+            <section class="section-narrow arch-hero"
+                aria-labelledby="arch-title">
+                <div class="container">
+                    <span class="eyebrow">Engine · Bytecode · Virtual
+                        Machine</span>
+                    <h1 id="arch-title">Under the <em>hood</em>.</h1>
+                    <p class="lede">
+                        Morphe is built as a small, inspectable pipeline. Every
+                        stage transforms
+                        one clear representation into the next—from plain
+                        <code>.mrf</code> source
+                        to instructions executed on its own virtual machine.
+                    </p>
+                </div>
+            </section>
+
+            <div class="container arch-body">
+                <!-- 01. Pipeline Overview -->
+                <section class="arch-section" id="pipeline">
+                    <h2>Compilation Pipeline</h2>
+                    <div class="arch-copy">
+                        <p>
+                            Instead of interpreting source text directly or
+                            compiling to a host
+                            language runtime, Morphe separates frontend analysis
+                            from execution.
+                            Each phase has a single responsibility and produces
+                            a clean boundary
+                            you can inspect independently.
+                        </p>
+
+                        <ol class="arch-pipeline">
+                            <li class="arch-stage">
+                                <div class="arch-stage-head">
+                                    <span class="arch-stage-num">01</span>
+                                    <h3>Lexer</h3>
+                                    <span class="arch-stage-io">text →
+                                        tokens</span>
+                                </div>
+                                <p>
+                                    Scans the <code>.mrf</code> source string
+                                    into a flat stream of
+                                    tokens with line and column positions so
+                                    later errors stay anchored
+                                    to the original code.
+                                </p>
+                            </li>
+
+                            <li class="arch-stage">
+                                <div class="arch-stage-head">
+                                    <span class="arch-stage-num">02</span>
+                                    <h3>Parser</h3>
+                                    <span class="arch-stage-io">tokens →
+                                        AST</span>
+                                </div>
+                                <p>
+                                    Validates grammar rules and builds an
+                                    abstract syntax tree
+                                    representing type declarations, functions,
+                                    expressions, and
+                                    structural <code>match</code> arms.
+                                </p>
+                            </li>
+
+                            <li class="arch-stage">
+                                <div class="arch-stage-head">
+                                    <span class="arch-stage-num">03</span>
+                                    <h3>Semantic Analyzer</h3>
+                                    <span class="arch-stage-io">AST → typed
+                                        AST</span>
+                                </div>
+                                <p>
+                                    Resolves scopes, checks strong type
+                                    constraints, and verifies that
+                                    values and field patterns inside
+                                    <code>match</code> align with their
+                                    declared types before any bytecode is
+                                    emitted.
+                                </p>
+                            </li>
+
+                            <li class="arch-stage">
+                                <div class="arch-stage-head">
+                                    <span class="arch-stage-num">04</span>
+                                    <h3>Compiler</h3>
+                                    <span class="arch-stage-io">AST →
+                                        bytecode</span>
+                                </div>
+                                <p>
+                                    Lowers validated syntax nodes into a compact
+                                    sequence of Morphe
+                                    instructions, flattening control flow, field
+                                    lookups, and pattern
+                                    checks into jumps and value operations.
+                                </p>
+                            </li>
+
+                            <li class="arch-stage is-highlighted">
+                                <div class="arch-stage-head">
+                                    <span class="arch-stage-num">05</span>
+                                    <h3>VM Runtime</h3>
+                                    <span class="arch-stage-io">bytecode →
+                                        execution</span>
+                                </div>
+                                <p>
+                                    Executes the emitted bytecode instruction by
+                                    instruction, managing
+                                    call frames, local values, I/O, and runtime
+                                    errors independently from
+                                    the compiler frontend.
+                                </p>
+                            </li>
+                        </ol>
+                    </div>
+                </section>
+
+                <!-- 02. Lowering Example -->
+                <section class="arch-section" id="lowering">
+                    <h2>From Shape to Instructions</h2>
+                    <div class="arch-copy">
+                        <p>
+                            A structural <code>match</code> looks high-level in
+                            source code, but the
+                            compiler turns it into explicit checks and
+                            conditional jumps.
+                        </p>
+
+                        <div class="arch-compare">
+                            <div class="panel">
+                                <div class="panel-header">
+                                    <span class="filename">main.mrf</span>
+                                </div>
+                                <div class="panel-body">
+                                    <pre
+                                        class="code-block"><span class="tok-kw">type</span> <span class="tok-type">City</span> {
+  name : <span class="tok-type">String</span>;
+}
+
+<span class="tok-kw">func</span> <span class="tok-fn">main</span>() : <span class="tok-type">Void</span> {
+  city : <span class="tok-type">City</span> = <span class="tok-kw">new</span> <span class="tok-type">City</span> {
+    name = <span class="tok-str">"Moctezuma"</span>;
+  };
+
+  <span class="tok-kw">match</span> (city) {
+    <span class="tok-type">City</span> { name : <span class="tok-str">"Moctezuma"</span> } => {
+      <span class="tok-fn">print</span>(city.name);
+    }
+  }
+}</pre>
+                                </div>
+                            </div>
+
+                            <div class="panel">
+                                <div class="panel-header">
+                                    <span class="filename">bytecode (exact
+                                        compiler lowering)</span>
+                                </div>
+                                <div class="panel-body">
+                                    <pre
+                                        class="code-block"><span class="tok-cm">; MatchStatementCompiler: save subject once</span>
+DECLARE       t0            <span class="tok-cm">; subjectSlot</span>
+LOAD          city
+STORE         t0
+
+<span class="tok-cm">; CompositePatternCompiler: City { name : "Moctezuma" }</span>
+DECLARE       t1            <span class="tok-cm">; fieldSlot for "name"</span>
+LOAD          t0
+GET_FIELD     #"name"       <span class="tok-cm">; StringConstant</span>
+STORE         t1
+
+<span class="tok-cm">; LiteralPatternCompiler: compare against "Moctezuma"</span>
+LOAD          t1
+PUSH          #"Moctezuma"
+EQ
+JMP_IF_TRUE   L_field_ok
+JMP           L_failed
+
+L_field_ok:
+JMP           L_matched
+
+L_matched:
+LOAD          city
+GET_FIELD     #"name"
+PRINT
+JMP           L_end
+
+L_failed:
+L_end:
+RETURN</pre>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 03. Runtime Design Decisions -->
+                <section class="arch-section" id="design">
+                    <h2>Key Design Decisions</h2>
+                    <div class="arch-copy">
+                        <div class="arch-grid">
+                            <article class="arch-card">
+                                <h3>Own Bytecode Format</h3>
+                                <p>
+                                    Designing Morphe's own instruction set keeps
+                                    the VM small and
+                                    focused on language primitives instead of
+                                    fighting a foreign
+                                    runtime's object model.
+                                </p>
+                            </article>
+
+                            <article class="arch-card">
+                                <h3>Static Shape Verification</h3>
+                                <p>
+                                    Type checking happens before code
+                                    generation, catching invalid
+                                    field accesses and mismatched patterns at
+                                    compile time rather than
+                                    mid-execution.
+                                </p>
+                            </article>
+
+                            <article class="arch-card">
+                                <h3>Clear Error Boundaries</h3>
+                                <p>
+                                    Lexical, syntactic, semantic, and runtime
+                                    errors stay separated so
+                                    both the CLI and the browser playground can
+                                    report what failed and
+                                    where.
+                                </p>
+                            </article>
+
+                            <article class="arch-card">
+                                <h3>Inspectable Execution</h3>
+                                <p>
+                                    Because the project is built for
+                                    exploration, readability of each
+                                    stage takes priority over aggressive
+                                    premature optimizations.
+                                </p>
+                            </article>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="arch-section" id="isa">
+                    <h2>Instruction Set</h2>
+                    <div class="arch-copy">
+                        <p>
+                            Every opcode implements <code>IOpCode</code> with a
+                            fixed
+                            <code>operandCount()</code>, keeping decoding
+                            deterministic across stack,
+                            scope, heap, call, and I/O operations.
+                        </p>
+
+                        <div class="arch-isa-grid">
+                            <div class="arch-isa-item">
+                                <h3>Stack &amp; Scope</h3>
+                                <p><code>PUSH(1)</code>, <code>POP</code>,
+                                    <code>DUP</code>, <code>DUP2</code>,
+                                    <code>SWAP</code>, <code>OVER</code>,
+                                    <code>ROT</code> · <code>DECLARE(1)</code>,
+                                    <code>LOAD(1)</code>, <code>STORE(1)</code>,
+                                    <code>LOAD_CAPTURE(1)</code>,
+                                    <code>STORE_CAPTURE(1)</code>,
+                                    <code>ENTER_SCOPE</code>,
+                                    <code>EXIT_SCOPE</code></p>
+                            </div>
+                            <div class="arch-isa-item">
+                                <h3>Math, Logic &amp; Compare</h3>
+                                <p><code>ADD</code>, <code>SUB</code>,
+                                    <code>MUL</code>, <code>DIV</code>,
+                                    <code>MOD</code>, <code>NEG</code> ·
+                                    <code>EQ</code>, <code>NEQ</code>,
+                                    <code>LT</code>, <code>LTE</code>,
+                                    <code>GT</code>, <code>GTE</code> ·
+                                    <code>AND</code>, <code>OR</code>,
+                                    <code>NOT</code></p>
+                            </div>
+                            <div class="arch-isa-item">
+                                <h3>Composites, Arrays &amp; Traits</h3>
+                                <p><code>COMPOSITE_NEW(1)</code>,
+                                    <code>GET_FIELD(1)</code>,
+                                    <code>SET_FIELD(1)</code>,
+                                    <code>STRUCT_MATCH</code>,
+                                    <code>TRAIT_SATISFIES(1)</code> ·
+                                    <code>ARRAY_NEW(1)</code>,
+                                    <code>ARRAY_NEW_MULTI(2)</code>,
+                                    <code>ARRAY_GET</code>,
+                                    <code>ARRAY_SET</code>,
+                                    <code>ARRAY_LENGTH</code></p>
+                            </div>
+                            <div class="arch-isa-item">
+                                <h3>Control, Calls &amp; I/O</h3>
+                                <p><code>JMP(1)</code>,
+                                    <code>JMP_IF_TRUE(1)</code>,
+                                    <code>JMP_IF_FALSE(1)</code>,
+                                    <code>HALT</code> · <code>CALL(2)</code>,
+                                    <code>CALL_NATIVE(2)</code>,
+                                    <code>CALL_VALUE</code>,
+                                    <code>CREATE_CLOSURE(1)</code>,
+                                    <code>RETURN</code> · <code>PRINT</code>,
+                                    <code>INPUT_STRING</code>,
+                                    <code>INPUT_INTEGER</code>,
+                                    <code>INPUT_DOUBLE</code>,
+                                    <code>INPUT_BOOLEAN</code></p>
+                            </div>
+                        </div>
+                        <h3 class="arch-subhead">Compiler Lowering Visitors</h3>
+                        <div class="arch-isa-grid">
+                            <div class="arch-isa-item">
+                                <h3>Composite &amp; Array</h3>
+                                <p>
+                                    <code>CompositePatternCompiler</code>
+                                    emits <code>GET_FIELD</code> into
+                                    temporary slots per field.
+                                    <code>ArrayPatternCompiler</code> checks
+                                    <code>ARRAY_LENGTH</code> first, then
+                                    extracts elements with
+                                    <code>ARRAY_GET</code>.
+                                </p>
+                            </div>
+                            <div class="arch-isa-item">
+                                <h3>Literal, Variable &amp; Range</h3>
+                                <p>
+                                    <code>LiteralPatternCompiler</code> and
+                                    <code>VariablePatternCompiler</code>
+                                    emit <code>EQ</code> comparisons.
+                                    <code>RangePatternCompiler</code> checks
+                                    lower/upper bounds with <code>GTE</code>
+                                    and <code>LTE</code>.
+                                </p>
+                            </div>
+                            <div class="arch-isa-item">
+                                <h3>Or &amp; Default</h3>
+                                <p>
+                                    <code>OrPatternCompiler</code> chains
+                                    nested labels until one branch jumps to
+                                    <code>matched</code>.
+                                    <code>DefaultPatternCompiler</code>
+                                    emits a direct <code>JMP matched</code>.
+                                </p>
+                            </div>
+                            <div class="arch-isa-item">
+                                <h3>Declarations &amp; Types</h3>
+                                <p>
+                                    <code>CompositeDeclarationCompiler</code>
+                                    and
+                                    <code>TraitDeclarationCompiler</code>
+                                    register bytecode types in the builder;
+                                    <code>FunctionDeclarationCompiler</code>
+                                    wires entry labels, parameter slots,
+                                    captures, and trailing
+                                    <code>RETURN</code>.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 05. Memory & Execution Model -->
+                <section class="arch-section" id="memory">
+                    <h2>Memory, Closures &amp; Snapshots</h2>
+                    <div class="arch-copy">
+                        <p>
+                            The VM separates per-task execution state from
+                            shared runtime storage.
+                            <code>ExecutionProcess</code> coordinates both
+                            through
+                            <code>ExecutionContext</code>, allowing paused
+                            execution, interactive
+                            I/O, and rollback checkpoints without leaking
+                            internal structures.
+                        </p>
+
+                        <div class="arch-grid">
+                            <article class="arch-card">
+                                <h3>Task-Local State</h3>
+                                <p>
+                                    <code>TaskExecutionState</code> owns the
+                                    operand
+                                    <code>ValueStack</code>, the
+                                    <code>CallStack</code> of
+                                    <code>CallFrame</code> instances (each
+                                    holding a <code>Scope</code>
+                                    and <code>ClosureEnvironment</code>), the
+                                    instruction pointer, and
+                                    addressable <code>Memory</code>.
+                                </p>
+                            </article>
+
+                            <article class="arch-card">
+                                <h3>Shared Memory Space</h3>
+                                <p>
+                                    <code>SharedMemorySpace</code> groups the
+                                    <code>Heap</code>—storing
+                                    arrays and composite values behind
+                                    <code>ReferenceValue</code>
+                                    addresses—with <code>MemoryAllocator</code>,
+                                    which recycles freed
+                                    addresses before advancing sequentially.
+                                </p>
+                            </article>
+
+                            <article class="arch-card">
+                                <h3>Variable Cells &amp; Closures</h3>
+                                <p>
+                                    <code>Memory</code> maps addresses to
+                                    mutable
+                                    <code>VariableCell</code> instances rather
+                                    than raw values. When a
+                                    closure captures a variable, it retains the
+                                    cell itself, so updates
+                                    and restores remain visible to every live
+                                    reference.
+                                </p>
+                            </article>
+
+                            <article class="arch-card">
+                                <h3>Snapshots &amp; Checkpoints</h3>
+                                <p>
+                                    <code>Heap</code>, <code>Memory</code>,
+                                    <code>MemoryAllocator</code>,
+                                    and <code>TaskExecutionState</code> each
+                                    expose immutable
+                                    <code>Snapshot</code> records.
+                                    <code>ExecutionProcess</code> stacks
+                                    them as <code>AttemptCheckpoint</code>
+                                    entries, reusing existing
+                                    <code>VariableCell</code> objects during
+                                    rollback.
+                                </p>
+                            </article>
+                        </div>
+
+                        <h3 class="arch-subhead">Process Lifecycle</h3>
+                        <ul class="arch-status-list">
+                            <li>
+                                <span
+                                    class="status-badge is-ready">RUNNING</span>
+                                <span>Executes instructions sequentially from
+                                    the attached root
+                                    <code>CallFrame</code>.</span>
+                            </li>
+                            <li>
+                                <span
+                                    class="status-badge is-wip">WAITING_FOR_INPUT</span>
+                                <span>Pauses on typed input ops
+                                    (<code>STRING</code>, <code>INTEGER</code>,
+                                    <code>DOUBLE</code>, <code>BOOLEAN</code>)
+                                    and resumes on
+                                    <code>provideInput()</code>.</span>
+                            </li>
+                            <li>
+                                <span class="status-badge is-wip">PARKED</span>
+                                <span>Suspends on native calls holding a
+                                    <code>WaitToken</code> until
+                                    <code>resume()</code> transitions execution
+                                    back to running.</span>
+                            </li>
+                        </ul>
+                    </div>
+                </section>
+
+                <!-- 04. Current Status -->
+                <section class="arch-section" id="status">
+                    <h2>Current Status &amp; Scope</h2>
+                    <div class="arch-copy">
+                        <p>
+                            Morphe is an evolving language project. This table
+                            summarizes what is
+                            ready to experiment with today versus areas still
+                            under active work.
+                        </p>
+                        <ul class="arch-status-list">
+                            <li>
+                                <span
+                                    class="status-badge is-ready">Implemented</span>
+                                <span>Lexer, parser, static type checking,
+                                    bytecode compiler, and VM runtime.</span>
+                            </li>
+                            <li>
+                                <span
+                                    class="status-badge is-ready">Implemented</span>
+                                <span>Typed structures, functions, arrays,
+                                    structural <code>match</code>, and live API
+                                    playground.</span>
+                            </li>
+                            <li>
+                                <span
+                                    class="status-badge is-wip">Evolving</span>
+                                <span>Broader standard library, richer
+                                    diagnostics, and deeper VM
+                                    optimizations.</span>
+                            </li>
+                        </ul>
+                    </div>
+                </section>
+
+                <div class="btn-row arch-cta">
+                    <a href="playground.html" class="btn btn-primary">Try it in
+                        the playground</a>
+                    <a href="syntax.html" class="btn btn-ghost">Read the syntax
+                        guide</a>
+                    <a
+                        href="https://github.com/DiegoCordova7/morphe"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="btn btn-ghost">View source on GitHub</a>
+                </div>
+            </div>
+        </main>
+
+        <div id="site-footer"></div>
+        <script src="./js/load-layout.js"></script>
+    </body>
+</html>
